@@ -9,51 +9,54 @@
 #include <cmath>
 #include <array>
 #include <algorithm>
+#define ABR_GETCURTIME() (std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count())
 
 /*
-This is in no way an idiot proof program, it is for use by people who kind of know what they are doing, and seeing as this is the Command Line Idiot you should not expect the behaviour you want to have
+This is in no way an idiot-proof program, it is for use by people who kind of know what they are doing, and seeing as this is the Command Line Idiot you should not expect the behaviour you want to have
 */
 
-#ifdef _WIN32
+#if true //small reality check, if true is false... idek
+    #ifdef _WIN32
 
-    #include <windows.h>
+        #include <windows.h>
 
-    long long g_st_sb = GetTickCount64();
+        long long g_st_sb = GetTickCount64();
 
-#elif __APPLE__
+    #elif __APPLE__
 
-    #include <mach-o/dyld.h>
-    #include <mach/mach_time.h>
-    #include <cstdint>
+        #include <mach-o/dyld.h>
+        #include <mach/mach_time.h>
+        #include <cstdint>
 
-    long long g_st_sb = [] {
+        long long g_st_sb = [] {
 
-        mach_timebase_info_data_t info{};
-        mach_timebase_info(&info);
+            mach_timebase_info_data_t info{};
+            mach_timebase_info(&info);
 
-        uint64_t ticks = mach_continuous_time();
+            uint64_t ticks = mach_continuous_time();
 
-        return static_cast<long long>(static_cast<long double>(ticks) * info.numer / info.denom / 1'000'000
+            return static_cast<long long>(static_cast<long double>(ticks) * info.numer / info.denom / 1'000'000
 
-        );
-    }();
+            );
+        }();
 
-#elif __linux__
+    #elif __linux__
 
-    #include <unistd.h>
-    #include <time.h>
+        #include <unistd.h>
+        #include <time.h>
 
-    long long g_st_sb = [] {
+        long long g_st_sb = [] {
 
-        timespec ts{};
-        clock_gettime(CLOCK_BOOTTIME, &ts);
-        return ts.tv_sec * 1000LL + ts.tv_nsec / 1'000'000;
+            timespec ts{};
+            clock_gettime(CLOCK_BOOTTIME, &ts);
+            return ts.tv_sec * 1000LL + ts.tv_nsec / 1'000'000;
 
-    }();
+        }();
 
+    #endif
 #endif
 
-long long g_startuptime = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+long long g_startuptime = ABR_GETCURTIME();
 
 unsigned int g_uns_seed = static_cast<unsigned int>(g_st_sb) * static_cast<unsigned int>(g_startuptime);
 
@@ -95,15 +98,21 @@ fs::path get_dir() {
 fs::path g_path = get_dir();
 std::string g_activefile = "out.txt";
 
+fs::path g_logdir = g_path / "clidiot" / "logs";
+std::string g_errlog = std::to_string(g_startuptime) + ".log";
+
 int g_cmdcount = 0;
 int g_whycount = 0;
 bool g_whycountup = true;
 int g_ciscount = 0;
+
 std::string g_trigmode = "rad"; //Default mode for trigonometry
-
-double pi = 4.0 * std::atan(1.0);
-
+double g_pi = 4.0 * std::atan(1.0);
 std::array<double, 256> maeth_storreg{};
+
+/*
+std::vector<std::string> g_cmdbuffer{};
+*/
 
 std::vector<std::string> split(const std::string& s) { //Function def. I guess.
 
@@ -157,7 +166,72 @@ std::vector<std::string> split(const std::string& s) { //Function def. I guess.
 
 };
 
-namespace maethfunc{ //maethfunc is not implemented yet, I do not include exceptions nor error handling yet
+namespace necessary_functions {
+    
+    void on_startup() {
+
+        std::cout << "\033[3J\033c";
+        std::cout << "\033[1m" << "Welcome to uh... The Command Line Idiot.";
+        std::cout << "\033[0m\033[3m\n" << "Only really use this if you want to, I mean, it's going to be fine, trust me.";
+        std::cout << "\033[0m\n\n" << "Now uh, I am not responsible for anything that goes wrong with this";
+        std::this_thread::sleep_for(std::chrono::milliseconds(40));
+        std::cout << "\033[3J\033c";
+
+        fs::create_directories(g_logdir);
+
+        std::ofstream file (g_logdir / g_errlog, std::ios::app);
+        file << "\033[1m***The time stamps are in milliseconds since some epoch,*** \n***I am not responsible for any confusion following that,*** \n\n\t\033[0m yroeu wlecmo" << "\n\n\n";
+        file.close();
+
+    }
+
+    void log(const std::string& severity, const std::string& command, const std::vector<std::string>& arguments, const std::vector<std::string>& other_info) {
+
+        std::ofstream file (g_logdir / g_errlog, std::ios::app);
+
+        file << "[" << ABR_GETCURTIME() << "]" << "\t" << severity <<":\tDetails:\n\n";
+        file << "\tCommand used:\t" << command << "\n\n";
+        file << "\tArguments:\t";
+
+        if (arguments.size() != 0) {
+
+            for (std::size_t x = 0; x < arguments.size(); x++) {
+                file << "\n\t\t" << x << "\t" << arguments[x];
+            }
+
+            file << "\n\n";
+
+        }
+
+        else {
+            file << "None provided.\n\n";
+        }
+
+        file << "\tOther Information:\t";
+
+        if (other_info.size() != 0) {
+
+            for (std::size_t x = 0; x < other_info.size(); x++) {
+                file << "\n\t\t" << x << "\t" << other_info[x];
+            }
+
+            file << "\n\n";
+
+        }
+
+        else {
+            file << "None provided.\n\n";
+        }
+
+        file << "\t[ENTRY END]\n\n";
+        file.close();
+
+    }
+}
+
+namespace nf = necessary_functions;
+
+namespace maethfunc{ //maethfunc is not implemented yet, I do not include exceptions nor error handling yet, if ever
 
     std::array<std::string, 10> numbers = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
@@ -169,12 +243,19 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         int maethreg;
         std::string firstchar;
 
-        for (int x = 2; x < inpvector.size(); x++) { //Command syntax
+        for (std::size_t x = 3; x < inpvector.size(); x++) { //Command syntax
             
             firstchar = inpvector[x][0];
 
             if (std::find(numbers.cbegin(), numbers.cend(), firstchar) != numbers.cend()) {
-                outptlistwd.push_back(std::stod(inpvector[x])); //No error handling yet.
+                try {
+                    outptlistwd.push_back(std::stod(inpvector[x]));
+                }
+
+                catch (const std::logic_error& e) {
+
+                }
+                
             }
 
             else if (firstchar == "r" || firstchar == "R") {
@@ -189,44 +270,44 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         return outptlistwd;
     }
 
-    double add(std::vector<double> inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
+    double add(const std::vector<double>& inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
 
         double outp = 0.0;
 
-        for (int x = 0; x < inpnums.size(); x++) {
+        for (std::size_t x = 0; x < inpnums.size(); x++) {
             outp += inpnums[x];
         }
 
         return outp;
     }
 
-    double multiply(std::vector<double> inpnums) {
+    double multiply(const std::vector<double>& inpnums) {
         
         double outp = inpnums[0];
 
-        for (int x = 1; x < inpnums.size(); x++) {
+        for (std::size_t x = 1; x < inpnums.size(); x++) {
             outp *= inpnums[x];
         }
 
         return outp;
     }
 
-    double subtract(std::vector<double> inpnums) {
+    double subtract(const std::vector<double>& inpnums) {
         
         double outp = inpnums[0];
 
-        for (int x = 1; x < inpnums.size(); x++) {
+        for (std::size_t x = 1; x < inpnums.size(); x++) {
             outp -= inpnums[x];
         }
 
         return outp;
     }
 
-    double divide(std::vector<double> inpnums) {
+    double divide(const std::vector<double>& inpnums) {
         
         double outp = inpnums[0];
 
-        for (int x = 1; x < inpnums.size(); x++) {
+        for (std::size_t x = 1; x < inpnums.size(); x++) {
 
             if (inpnums[x] == 0) {
                 return 0.000000000000001; //For the funsies
@@ -237,23 +318,23 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         return outp;
     }
 
-    double lr_exponent(std::vector<double> inpnums) {
+    double lr_exponent(const std::vector<double>& inpnums) {
         
         double outp = inpnums[0];
 
-        for (int x = 1; x < inpnums.size(); x++) {
+        for (std::size_t x = 1; x < inpnums.size(); x++) {
             outp = pow(outp, inpnums[x]);
         }
 
         return outp;
     }
 
-    double trad_rl_exponent(std::vector<double> inpnums) {
+    double trad_rl_exponent(const std::vector<double>& inpnums) {
         
         double outp = inpnums[0];
         double intermediate = inpnums[inpnums.size() - 1];
 
-        for (int x = inpnums.size() - 2; x > 0; --x) {
+        for (std::size_t x = inpnums.size() - 2; x > 0; --x) {
             intermediate = pow(inpnums[x], intermediate);
         }
 
@@ -262,7 +343,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         return outp;
     }
 
-    void trigmode(std::string mode) {
+    void trigmode(const std::string& mode) {
 
         if (mode == "grad" || mode == "gradian" || mode == "gon" || mode == "grade") {
             g_trigmode = "grad";
@@ -284,7 +365,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
     namespace trig{
 
-        double sine(std::vector<double> inp) { //3 arguments are taken, angle, cathetus, anything to provide access to another mode, arguments outside of that fuck it up, severely
+        double o_sin(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
             
             double outp = std::sin(inp[0]);
 
@@ -296,13 +377,314 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
                 outp = inp[1] / outp;
             }
 
+            else {
+                outp *= g_seed;
+                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
+            }
+
+            return outp;
+        }
+
+        double o_cos(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
+
+            double outp = std::cos(inp[0]);
+
+            if (inp.size() == 2) {
+                outp *= inp[1];
+            }
+
+            else if (inp.size() == 3) {
+                outp = inp[1] / outp;
+            }
+
+            else {
+                outp *= g_seed;
+                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
+            }
+
+            return outp;
+        }
+
+        double o_tan(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. opposite cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the adjacent
+
+            double outp = std::tan(inp[0]);
+
+            if (inp.size() == 2) {
+                outp *= inp[1];
+            }
+
+            else if (inp.size() == 3) {
+                outp = inp[1] / outp;
+            }
+
+            else {
+                outp *= g_seed;
+                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
+            }
+
+            return outp;
+        }
+
+        double o_cot(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. adjacent cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the opposite
+            
+            double outp = 1 / std::tan(inp[0]);
+
+            if (inp.size() == 2) {
+                outp *= inp[1];
+            }
+
+            else if (inp.size() == 3) {
+                outp = inp[1] / outp;
+            }
+
+            else {
+                outp *= g_seed;
+                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
+            }
+
+            return outp;
+        }
+
+        double o_sec(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
+            
+            double outp = 1 / std::cos(inp[0]);
+
+            if (inp.size() == 2) {
+                outp *= inp[1];
+            }
+
+            else if (inp.size() == 3) {
+                outp = inp[1] / outp;
+            }
+
+            else {
+                outp *= g_seed;
+                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
+            }
+
+            return outp;
+        }
+
+        double o_csc(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
+            
+            double outp = 1 / std::sin(inp[0]);
+
+            if (inp.size() == 2) {
+                outp *= inp[1];
+            }
+
+            else if (inp.size() == 3) {
+                outp = inp[1] / outp;
+            }
+
+            else {
+                outp *= g_seed;
+                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
+            }
+
+            return outp;
+        }
+
+        double o_pth(const std::vector<double>& inp) { //first two inputs must be catheti, the final one must be the hypotenuse, if 3 inputs are given the 1st one will be disregarded
+
+            double temp;
+            double outp;
+
+            if (inp.size() == 1) {
+
+                return 40190843910.9301; //I made this up
+
+            }
+
+            if (inp.size() == 2) {
+                temp = std::pow(inp[0], 2) + pow(inp[1], 2);
+                outp = std::sqrt(temp);
+            }
+
+            else if (inp.size() == 3) {
+                
+                if (inp[2] <= inp [1]) {
+                    return 218.19289; //I made this up
+                }
+
+                else {
+                    temp = std::pow(inp[2], 2) - std::pow(inp[1], 2);
+                    outp = std::sqrt(temp);
+                }
+
+            }
+
+            else {
+
+                temp = 1;
+
+                for (std::size_t x = 0; x < inp.size(); x ++) {
+                    temp += inp[x];
+                    temp /= g_pi;
+                }
+
+                outp = temp * g_seed;
+
+            }
+
+            return outp;
+        }
+        
+        double o_arcsin(const std::vector<double>& inp) {
+
+            double outp;
+
+            if (inp.size() == 1) {
+
+                if (-1.0 <= inp[0] && inp[0] <= 1.0) {
+                    outp = std::asin(inp[0]);
+                }
+
+                else if (inp[0] < -1.0) {
+                    outp = g_seed * g_cmdcount * g_startuptime * inp[0];
+                }
+
+                else {
+                    outp = g_seed * g_cmdcount * g_startuptime / inp[0];
+                }
+            }
+
+            else if (inp.size() == 2) {
+
+                if (inp[1] != 0 && inp[1] <= inp[0]) {
+                    outp = std::asin(inp[0] / inp[1]);
+                }
+
+                else if (inp[1] == 0) {
+                    outp = g_seed / g_cmdcount;
+                }
+
+                else {
+                    outp = g_seed / g_cmdcount;
+                }
+            }
+
+            else {
+                outp = g_seed / g_cmdcount;
+            }
+
+            return outp;
+        }
+
+        double o_arccos(const std::vector<double>& inp) {
+
+            double outp;
+
+            if (inp.size() == 1) {
+
+                if (-1.0 <= inp[0] && inp[0] <= 1.0) {
+                    outp = std::acos(inp[0]);
+                }
+
+                else if (inp[0] < -1.0) {
+                    outp = g_seed * g_cmdcount * g_startuptime * inp[0];
+                }
+
+                else {
+                    outp = g_seed * g_cmdcount * g_startuptime / inp[0];
+                }
+            }
+
+            else if (inp.size() == 2) {
+
+                if (inp[1] != 0 && inp[1] <= inp[0]) {
+                    outp = std::acos(inp[0] / inp[1]);
+                }
+
+                else if (inp[1] == 0) {
+                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+                }
+
+                else {
+                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+                }
+            }
+
+            else {
+                outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+            }
+
+            return outp;
+        }
+
+        double o_arctan(const std::vector<double>& inp) {
+
+            double outp;
+
+            if (inp.size() == 1) {
+
+                if (0.0 <= inp[0]) {
+                    outp = std::atan(inp[0]);
+                }
+
+                else if (inp[0] < 0.0) {
+                    outp = g_seed * g_cmdcount * g_startuptime * inp[0];
+                }
+
+                else {
+                    outp = g_seed * g_cmdcount * g_startuptime / inp[0];
+                }
+            }
+
+            else if (inp.size() == 2) {
+
+                if (inp[1] != 0) {
+                    outp = std::atan(inp[0] / inp[1]);
+                }
+
+                else if (inp[1] == 0) {
+                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+                }
+
+                else {
+                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+                }
+            }
+
+            else {
+                outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+            }
+
+            return outp;
+        }
+
+        double o_arcsec(const std::vector<double>& inp) { //not implemnted nor written yet
+            double outp;
+            return outp;
+        }
+
+        double o_arccsc(const std::vector<double>& inp) { //not implemnted nor written yet
+            double outp;
+            return outp;
+        }
+
+        double o_arccot(const std::vector<double>& inp) { //not implemnted nor written yet
+            double outp;
             return outp;
         }
     }
 
-};
+}
 
-void clear(std::string clear_option) {
+void maeth_parse(const std::vector<std::string> maeth_inp) {
+
+    if (maeth_inp.size() <= 3) {
+        std::cout << "\n\nThe fuck did you expect?\n";
+        return;
+    }
+
+    std::vector<double> numbers = maethfunc::inp2d(maeth_inp);
+    std::string operation = maeth_inp[0];
+    std::string save_register = maeth_inp[1];
+
+}
+
+void clear(const std::string& clear_option) {
 
     if (clear_option != "sbb" && clear_option != "" && clear_option != "nuke") {
 
@@ -321,9 +703,9 @@ void clear(std::string clear_option) {
         std::cout << "\033[3J\033c";
     }
 
-};
+}
 
-void why(std::string why_input) {
+void why(const std::string& why_input) {
 
     std::vector<std::string> answers = {"Yes.", "I said yes.", "You're still there?", "Fine, yesn't.", "OH, IT IS YOU AGAIN??", "I swear...", "...", "Fuck you", "Because I wanted to, I did not want to need to write a while paragraph abotu why I wanted to, so you can be happy with what you get from this sentence that for some reason still fits within the source code, I love writing long strings in lists to be honest. HELP, I'M STUCK HERE, AAAAAAAAHHHHH-", "HELP", "Oh...", "..."};
     std::vector<std::string> alt_answers = {"Well, it is quite interesting... I don't know why \"this\".", "Please stop asking.", "Hell no.", "Yeah, I will not answer that.", "..."};
@@ -350,7 +732,7 @@ void why(std::string why_input) {
 
     std::cout << "\n\n";
 
-};
+}
 
 void echos() {
 
@@ -367,7 +749,7 @@ void echos() {
     std::cout << "\nE..........\n\n";
     std::this_thread::sleep_for(std::chrono::seconds(1));
     
-    for (int x = 0; x < 32; x++) {
+    for (std::size_t x = 0; x < 32; x++) {
         std::cout << ".";
         std::this_thread::sleep_for(std::chrono::milliseconds(250));
     }
@@ -375,7 +757,7 @@ void echos() {
     std::this_thread::sleep_for(std::chrono::seconds(2));
     std::cout << "\n\nBOO\n\n";
 
-};
+}
 
 void help() {
 
@@ -385,9 +767,9 @@ void help() {
     std::cout << "clear - clears the terminal, optionally use 'sbb' or 'nuke' appended to it\n\n";
     std::cout << "echo - echo string\n\n        Modes: -c, -f\n\n        Correct syntax: echo (-c c/-f) <filename | only for -f> \"message\"\n\n";
 
-};
+}
 
-void echo(std::string mode, std::string msg) {
+void echo(const std::string& mode, const std::string& msg) {
     
     if (mode != "-c" && mode != "-f") {
         std::cout << "\nInvalid mode(s)\n\n";
@@ -407,9 +789,9 @@ void echo(std::string mode, std::string msg) {
 
     }
 
-};
+}
 
-void cvar(std::string choice) {
+void cvar(const std::string& choice) {
 
     if (choice == "*" || choice == "all") {
 
@@ -454,9 +836,9 @@ void cvar(std::string choice) {
 
     std::cout << "\n\n";
 
-};
+}
 
-void setvar(std::string choice, std::string contents) { //not implemented yet
+void setvar(const std::string& choice, const std::string& contents) { //not implemented yet
 
     if (choice == "whycount") {
         
@@ -482,9 +864,9 @@ void setvar(std::string choice, std::string contents) { //not implemented yet
         
     }
 
-};
+}
 
-void check_cmd(std::string input) {
+void check_cmd(const std::string& input) {
 
     std::string cmd;
     std::vector<std::string> arguments = split(input);
@@ -589,9 +971,15 @@ void check_cmd(std::string input) {
     else if (cmd == "notcis") {
         std::cout << "\n" << g_cmdcount << "\n\nOk.\n\n";
     }
-};
+
+    else if (cmd == "m" || cmd == "meth" || cmd == "math" || cmd == "maeth" || cmd == "mathematics") {
+        maeth_parse(arguments);
+    }
+}
 
 int main(void) {
+
+    nf::on_startup();
 
     std::string input;
     
@@ -615,7 +1003,7 @@ int main(void) {
 /*
 Light Blue: #5BCEFA (RGB: 91, 206, 250)
 Light Pink: #F5A9B8 (RGB: 245, 169, 184)
-White: #FFFFFF (RGB: 255, 255, 255) ⁠
+Dark White: #FFFFFF (RGB: 255, 255, 255) ⁠
 Light Pink: #F5A9B8 (RGB: 245, 169, 184)
 Light Blue: #5BCEFA (RGB: 91, 206, 250)
 */
