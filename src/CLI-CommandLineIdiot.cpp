@@ -605,7 +605,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
             if (inp.size() == 1) {
 
-                if (-1.0 <= inp[0] && inp[0] <= 1.0) {
+                if (std::abs(inp[0]) <= 1.0) {
                     outp = std::asin(inp[0]);
                 }
 
@@ -620,7 +620,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
             else if (inp.size() == 2) {
 
-                if (inp[1] != 0 && inp[1] <= inp[0]) {
+                if (inp[1] != 0 && std::abs(inp[0]) <= std::abs(inp[1])) {
                     outp = std::asin(inp[0] / inp[1]);
                 }
 
@@ -661,7 +661,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
             else if (inp.size() == 2) {
 
-                if (inp[1] != 0 && inp[1] <= inp[0]) {
+                if (inp[1] != 0 && std::abs(inp[0]) <= std::abs(inp[1])) {
                     outp = std::acos(inp[0] / inp[1]);
                 }
 
@@ -686,18 +686,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
             double outp;
 
             if (inp.size() == 1) {
-
-                if (0.0 <= inp[0]) {
-                    outp = std::atan(inp[0]);
-                }
-
-                else if (inp[0] < 0.0) {
-                    outp = g_seed * g_cmdcount * g_startuptime * inp[0];
-                }
-
-                else {
-                    outp = g_seed * g_cmdcount * g_startuptime / inp[0];
-                }
+                outp = std::atan(inp[0]);
             }
 
             else if (inp.size() == 2) {
@@ -723,18 +712,86 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         }
 
         double o_arcsec(const std::vector<double>& inp) { //not implemnted nor written yet
+
             double outp;
+            
+            if (inp.size() == 1) {
+
+                if (std::abs(inp[0]) >= 1.0) {
+                    outp = std::acos(1 / inp[0]);
+                }
+                
+                else {
+                    outp = g_seed * g_cmdcount * g_startuptime / inp[0];
+                }
+            }
+
+            else if (inp.size() == 2) {
+
+                if (inp[1] != 0 && inp[0] != 0 && std::abs(inp[1]) <= std::abs(inp[0]))    {
+                    outp = std::acos(inp[1] / inp[0]);
+                }
+
+                else if (inp[1] == 0) {
+                    outp = g_seed / g_cmdcount;
+                }
+
+                else {
+                    outp = g_seed / g_cmdcount;
+                }
+            }
+
+            else {
+                outp = g_seed / g_cmdcount;
+            }
+
             return outp;
+        
         }
 
         double o_arccsc(const std::vector<double>& inp) { //not implemnted nor written yet
+
             double outp;
+            
+            if (inp.size() == 1) {
+
+                if (std::abs(inp[0]) >= 1.0) {
+                    outp = std::asin(1 / inp[0]);
+                }
+
+                else {
+                    outp = g_seed * g_cmdcount * g_startuptime * inp[0];
+                }
+            }
+
+            else if (inp.size() == 2) {
+
+                if (inp[1] != 0 && inp[0] != 0 && std::abs(inp[1]) <= std::abs(inp[0]))    {
+                    outp = std::asin(inp[1] / inp[0]);
+                }
+
+                else if (inp[1] == 0) {
+                    outp = g_seed / g_cmdcount;
+                }
+
+                else {
+                    outp = g_seed / g_cmdcount;
+                }
+            }
+
+            else {
+                outp = g_seed / g_cmdcount;
+            }
+
             return outp;
+
         }
 
         double o_arccot(const std::vector<double>& inp) { //not implemnted nor written yet
+
             double outp;
             return outp;
+
         }
     }
 
@@ -826,11 +883,11 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
         result = mf::trig::o_arccos(mf::mode2rad(numbers));
     }
 
-    else if (operation == "arctan") {
+    else if (operation == "arctan" || operation == "-tan" || operation == "tan-1" || operation == "arctangent") {
         result = mf::trig::o_arctan(mf::mode2rad(numbers));
     }
 
-    
+
 
 }
 
