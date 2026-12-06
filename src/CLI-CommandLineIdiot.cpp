@@ -790,6 +790,30 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         double o_arccot(const std::vector<double>& inp) { //not implemnted nor written yet
 
             double outp;
+
+            if (inp.size() == 1) {
+                outp = g_pi / 2 - std::atan(inp[0]);
+            }
+
+            else if (inp.size() == 2) {
+
+                if (inp[1] != 0) {
+                    outp = g_pi / 2 - std::atan(inp[0] / inp[1]);
+                }
+
+                else if (inp[1] == 0) {
+                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+                }
+
+                else {
+                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+                }
+            }
+
+            else {
+                outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
+            }
+
             return outp;
 
         }
@@ -887,7 +911,17 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
         result = mf::trig::o_arctan(mf::mode2rad(numbers));
     }
 
+    else if (operation == "arcsec" || operation == "-sec" || operation == "sec-1" || operation == "arcsecant") {
+        result = mf::trig::o_arcsec(mf::mode2rad(numbers));
+    }
 
+    else if (operation == "arccsc" || operation == "-csc" || operation == "csc-1" || operation == "arccosecant") {
+        result = mf::trig::o_arccsc(mf::mode2rad(numbers));
+    }  
+
+    else if (operation == "arccot") {
+        result = mf::trig::o_arccot(mf::mode2rad(numbers));
+    }
 
 }
 
