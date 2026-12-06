@@ -9,6 +9,10 @@
 #include <cmath>
 #include <array>
 #include <algorithm>
+/*
+#include <termios.h>
+#include <unistd.h>
+*/
 #define ABR_GETCURTIME() (std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count())
 
 /*
@@ -227,6 +231,13 @@ namespace necessary_functions {
         file.close();
 
     }
+
+    namespace str {
+        bool isin(const std::string& x, const std::vector<std::string>& checkdis) {
+            return std::find(checkdis.cbegin(), checkdis.cend(), x) != checkdis.cend();
+        }
+    }
+
 }
 
 namespace nf = necessary_functions;
@@ -235,7 +246,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
     std::array<std::string, 10> numbers = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
-    std::vector<double> inp2d(std::vector<std::string> inpvector) {
+    std::vector<double> inp2d( const std::vector<std::string>& inpvector) {
 
         std::vector<double> outptlistwd;
         std::string tempstr;
@@ -243,7 +254,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         int maethreg;
         std::string firstchar;
 
-        for (std::size_t x = 3; x < inpvector.size(); x++) { //Command syntax
+        for (std::size_t x = 2; x < inpvector.size(); x++) { //Command syntax
             
             firstchar = inpvector[x][0];
 
@@ -266,8 +277,42 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
             }
         }
-
         return outptlistwd;
+    }
+
+    std::vector<double> mode2rad(const std::vector<double>& inpnums) {
+        
+        std::vector<double> outp;
+
+        if (g_trigmode == "rad") {
+            outp = inpnums;
+        }
+
+        else if (g_trigmode == "grad") {
+
+            for (double d : inpnums) {
+                outp.push_back(d * g_pi / 200);
+            }
+
+        }
+
+        else if (g_trigmode == "deg") {
+
+            for (double d : inpnums) {
+                outp.push_back(d * g_pi / 180);
+            }
+
+        }
+
+        else if (g_trigmode == "wrong") {
+
+            for (double d : inpnums) {
+                outp.push_back(d * 2 * g_pi / 800.85); //80085 \x3A\x33
+            }
+
+        }
+
+        return outp;
     }
 
     double add(const std::vector<double>& inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
@@ -369,6 +414,10 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
             
             double outp = std::sin(inp[0]);
 
+            if (inp.size() == 1) {
+                return outp;
+            }
+
             if (inp.size() == 2) {
                 outp *= inp[1];
             }
@@ -388,6 +437,10 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         double o_cos(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
 
             double outp = std::cos(inp[0]);
+
+            if (inp.size() == 1) {
+                return outp;
+            }
 
             if (inp.size() == 2) {
                 outp *= inp[1];
@@ -409,6 +462,10 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
             double outp = std::tan(inp[0]);
 
+            if (inp.size() == 1) {
+                return outp;
+            }
+
             if (inp.size() == 2) {
                 outp *= inp[1];
             }
@@ -428,6 +485,10 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         double o_cot(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. adjacent cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the opposite
             
             double outp = 1 / std::tan(inp[0]);
+
+            if (inp.size() == 1) {
+                return outp;
+            }
 
             if (inp.size() == 2) {
                 outp *= inp[1];
@@ -449,6 +510,10 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
             
             double outp = 1 / std::cos(inp[0]);
 
+            if (inp.size() == 1) {
+                return outp;
+            }
+
             if (inp.size() == 2) {
                 outp *= inp[1];
             }
@@ -468,6 +533,10 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         double o_csc(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
             
             double outp = 1 / std::sin(inp[0]);
+
+            if (inp.size() == 1) {
+                return outp;
+            }
 
             if (inp.size() == 2) {
                 outp *= inp[1];
@@ -671,9 +740,11 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
 }
 
+namespace mf = maethfunc;
+
 void maeth_parse(const std::vector<std::string> maeth_inp) {
 
-    if (maeth_inp.size() <= 3) {
+    if (maeth_inp.size() <= 2) {
         std::cout << "\n\nThe fuck did you expect?\n";
         return;
     }
@@ -681,6 +752,85 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
     std::vector<double> numbers = maethfunc::inp2d(maeth_inp);
     std::string operation = maeth_inp[0];
     std::string save_register = maeth_inp[1];
+    double result;
+
+    if (operation == "+" || operation == "add" || operation == "addition") {
+        if (numbers.size() != 1) {
+            result = mf::add(numbers);
+        }
+    }
+
+    else if (operation == "*" || operation == "mult" || operation == "multiplication" || operation == "multiply") {
+        if (numbers.size() != 1) {
+            result = mf::multiply(numbers);
+        }
+    }
+
+    else if (operation == "-" || operation == "sub" || operation == "subtraction" || operation == "subtract") {
+        if (numbers.size() != 1) {
+            result = mf::subtract(numbers);
+        }
+    }
+
+    else if (operation == "/" || operation == "div" || operation == "division" || operation == "divide") {
+        if (numbers.size() != 1) {
+            result = mf::divide(numbers);
+        }
+    }
+
+    else if (operation == "lr**" || operation == "lr^" || operation == "lre" || operation == "lrexponentiation") {
+        if (numbers.size() != 1) {
+            result = mf::lr_exponent(numbers);
+        }
+    }
+
+    else if (operation == "**" || operation == "^" || operation == "exp" || operation == "exponentiation") {
+        if (numbers.size() != 1) {
+            result = mf::trad_rl_exponent(numbers);
+        }
+    }
+
+    else if (operation == "sin" || operation == "sine" || operation == "forgivemeforihavesined" || operation == "forgivemysine") {
+        result = mf::trig::o_sin(mf::mode2rad(numbers));
+    }
+
+    else if (operation == "cos" || operation == "cosine" || operation == "coswhynot" || operation == "cosyeah") {
+        result = mf::trig::o_cos(mf::mode2rad(numbers));
+    }
+
+    else if (operation == "tan" || operation == "tangent" || operation == "taned") {
+        result = mf::trig::o_tan(mf::mode2rad(numbers));
+    }
+
+    else if (operation == "cot" || operation == "cotangent") {
+        result = mf::trig::o_cot(mf::mode2rad(numbers));
+    }
+
+    else if (operation == "sec" || operation == "secant") {
+        result = mf::trig::o_sec(mf::mode2rad(numbers));
+    }
+
+    else if (operation == "csc" || operation == "cosecant") {
+        result = mf::trig::o_csc(mf::mode2rad(numbers));
+    }
+
+    else if (operation == "pth" || operation == "pyth" || operation == "pythagorean" || operation == "a2b2c2" || operation == "babylonian" || operation == "righttheorem") {
+        result = mf::trig::o_pth(numbers);
+    }
+
+    else if (operation == "arcsin" || operation == "-sin" || operation == "sin-1" || operation == "arcsine" || operation == "ididnotsine" || operation == "forgivensine") {
+        result = mf::trig::o_arcsin(mf::mode2rad(numbers));
+    }
+
+    else if (operation == "arccos" || operation == "-cos" || operation == "cos-1" || operation == "arccosine") {
+        result = mf::trig::o_arccos(mf::mode2rad(numbers));
+    }
+
+    else if (operation == "arctan") {
+        result = mf::trig::o_arctan(mf::mode2rad(numbers));
+    }
+
+    
 
 }
 
@@ -973,8 +1123,17 @@ void check_cmd(const std::string& input) {
     }
 
     else if (cmd == "m" || cmd == "meth" || cmd == "math" || cmd == "maeth" || cmd == "mathematics") {
+
+        arguments.erase(arguments.cbegin());
         maeth_parse(arguments);
+
     }
+
+    else {
+        std::cout << "\n\"" << arguments[0] << "\"\tis not a recognised command or operation";
+    }
+
+    return;
 }
 
 int main(void) {
