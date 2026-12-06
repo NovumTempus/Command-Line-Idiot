@@ -105,10 +105,15 @@ std::string g_activefile = "out.txt";
 fs::path g_logdir = g_path / "clidiot" / "logs";
 std::string g_errlog = std::to_string(g_startuptime) + ".log";
 
+bool g_run = true;
 int g_cmdcount = 0;
 int g_whycount = 0;
 bool g_whycountup = true;
 int g_ciscount = 0;
+
+std::string g_currentinput;
+std::string g_currentcmd;
+std::vector<std::string> g_currentargs;
 
 std::string g_trigmode = "rad"; //Default mode for trigonometry
 double g_pi = 4.0 * std::atan(1.0);
@@ -189,11 +194,12 @@ namespace necessary_functions {
 
     }
 
-    void log(const std::string& severity, const std::string& command, const std::vector<std::string>& arguments, const std::vector<std::string>& other_info) {
+    void log(const std::string& severity, const std::string& input, const std::string& command, const std::vector<std::string>& arguments, const std::vector<std::string>& other_info) {
 
         std::ofstream file (g_logdir / g_errlog, std::ios::app);
 
         file << "[" << ABR_GETCURTIME() << "]" << "\t" << severity <<":\tDetails:\n\n";
+        file << "\t USER INPUT:\t" << input << "\n\n\n";
         file << "\tCommand used:\t" << command << "\n\n";
         file << "\tArguments:\t";
 
@@ -264,6 +270,11 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
                 }
 
                 catch (const std::logic_error& e) {
+
+                    std::string error = e.what();
+                    nf::log("ERROR", g_currentinput, g_currentcmd, g_currentargs, {"ERROR:\t" + error});
+                    std::vector<double> f = {0.0};
+                    return f;
 
                 }
                 
@@ -832,7 +843,21 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
 
     std::vector<double> numbers = maethfunc::inp2d(maeth_inp);
     std::string operation = maeth_inp[0];
-    std::string save_register = maeth_inp[1];
+
+    try {
+        int save_register = std::stoi(maeth_inp[1]);
+    }
+
+    catch (const std::invalid_argument& e) {
+        return;
+    }
+
+    catch (const std::out_of_range& e) {
+        return;
+    }
+
+    int save_register = std::stoi(maeth_inp[1]);
+
     double result;
 
     if (operation == "+" || operation == "add" || operation == "addition") {
@@ -922,6 +947,17 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
     else if (operation == "arccot") {
         result = mf::trig::o_arccot(mf::mode2rad(numbers));
     }
+
+    if (save_register >= 0 && 255 >= save_register) {
+        maeth_storreg[save_register] = result;
+    }
+
+    else {
+        nf::log("WARNING", g_currentinput, g_currentcmd, g_currentargs, {"WARNING:\tprovided save register [" + std::to_string(save_register) + "] is outside of bounds, result will not be stored."});
+        std::cout << "\n[\nWARNING: provided save register [" << save_register << "] is outside of bounds, result will not be saved.\n]\n";
+    }
+
+    std::cout << "\n\t" << result << "\n\n";
 
 }
 
@@ -1109,6 +1145,7 @@ void setvar(const std::string& choice, const std::string& contents) { //not impl
 
 void check_cmd(const std::string& input) {
 
+
     std::string cmd;
     std::vector<std::string> arguments = split(input);
 
@@ -1117,6 +1154,16 @@ void check_cmd(const std::string& input) {
     }
 
     cmd = arguments[0];
+    g_currentcmd = cmd;
+    arguments.erase(arguments.cbegin());
+    g_currentargs = arguments;
+
+    if (cmd == "cls") {
+
+        g_run = false;
+        return;
+
+    }
 
     if (cmd == "help") {
         help();
@@ -1168,7 +1215,7 @@ void check_cmd(const std::string& input) {
     else if (cmd == "clear") {
 
         if (arguments.size() > 1) {
-            clear(arguments[1]);
+            clear(arguments[0]);
         }
 
         else {
@@ -1179,12 +1226,12 @@ void check_cmd(const std::string& input) {
 
     else if (cmd == "echo") {
 
-        if (arguments.size() > 2) {
-            echo(arguments[1], arguments[2]);
+        if (arguments.size() > 1) {
+            echo(arguments[0], arguments[1]);
         }
 
-        else if (arguments.size() == 2) {
-            echo(arguments[1], "You sure? Try again next time.");
+        else if (arguments.size() == 1) {
+            echo(arguments[0], "You sure? Try again next time.");
         }
 
         else {
@@ -1195,8 +1242,8 @@ void check_cmd(const std::string& input) {
 
     else if (cmd == "cvar" || cmd == "checkvar" || cmd == "checkvariable") {
         
-        if (arguments.size() > 1) {
-            cvar(arguments[1]);
+        if (arguments.size() > 0) {
+            cvar(arguments[0]);
         }
 
         else {
@@ -1214,14 +1261,23 @@ void check_cmd(const std::string& input) {
     }
 
     else if (cmd == "m" || cmd == "meth" || cmd == "math" || cmd == "maeth" || cmd == "mathematics") {
+        
+        if (arguments.size() == 0) {
+            return;
+        }
+        
+        else {
 
-        arguments.erase(arguments.cbegin());
-        maeth_parse(arguments);
+            g_currentcmd = cmd + " " + arguments[0];
+            g_currentargs.erase(g_currentargs.cbegin());
+            maeth_parse(arguments);
+
+        }
 
     }
 
     else {
-        std::cout << "\n\"" << arguments[0] << "\"\tis not a recognised command or operation";
+        std::cout << "\n\"" << cmd << "\"\tis not a recognised command or operation";
     }
 
     return;
@@ -1233,19 +1289,15 @@ int main(void) {
 
     std::string input;
     
-    while (true) {
+    while (g_run) {
         
         std::cout << ">>> ";
         std::getline(std::cin, input); //If I do not use getline it will only take the first complete string out of the input, thank you Kira for making me realise that... By giving me code without getline.
+        g_currentinput = input;
         g_cmdcount++;
 
-        if (input == "cls") {
-            break;
-        }
+        check_cmd(input);
 
-        else {
-            check_cmd(input);
-        }
     }
 }
 
