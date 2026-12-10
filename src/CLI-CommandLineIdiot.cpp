@@ -183,6 +183,15 @@ std::vector<std::string> split(const std::string& s) { //Function def. I guess.
 namespace necessary_functions {
     
     void on_startup() {
+        
+        #ifdef _WIN32
+            HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+            DWORD mode;
+            if (GetConsoleMode(h, &mode)) {
+                SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING | ENABLE_PROCESSED_OUTPUT);
+            }
+            SetConsoleOutputCP(437);
+        #endif
 
         std::cout << "\033[3J\033c";
         std::cout << "\033[1m" << "Welcome to uh... The Command Line Idiot.";
@@ -1268,6 +1277,39 @@ void setvar(const std::string& choice, const std::string& contents) { //not impl
 
 }
 
+void printexactlynineteenasciifullblocks() {
+
+    for (int x = 0; x < 19; x ++) {
+         std::cout << "\xDB";
+    }
+
+}
+
+void tflag() {
+
+    std::cout << "\n";
+
+    std::cout << "\t\n\x1b[38;2;91;206;250m";
+    printexactlynineteenasciifullblocks();
+
+    std::cout << "\t\n\x1b[38;2;245;169;184m";
+    printexactlynineteenasciifullblocks();
+
+    std::cout << "\t\n\x1b[38;2;255;255;255m";
+    printexactlynineteenasciifullblocks();
+    
+    std::cout << "\t\n\x1b[38;2;245;169;184m";
+    printexactlynineteenasciifullblocks();
+    
+    std::cout << "\t\n\x1b[38;2;91;206;250m";
+    printexactlynineteenasciifullblocks();
+    
+    std::cout << "\t\x1b[0m";
+
+    std::cout << "\n\n\n";
+
+}
+
 void check_cmd(const std::string& input) {
 
 
@@ -1286,6 +1328,7 @@ void check_cmd(const std::string& input) {
     if (cmd == "cls") {
 
         g_run = false;
+        clear("");
         return;
 
     }
@@ -1429,6 +1472,10 @@ void check_cmd(const std::string& input) {
 
     }
 
+    else if (cmd == "thiswillbesomewhathardtogettobutimtrans" || cmd == "iamtransandspecificallythirtysevendashes" || cmd == "trans------------------------------------" || cmd == "trans.0.1.0-alpha") {
+        tflag();
+    }
+
     else {
         std::cout << "\n[" << cmd << "]\tis not a recognised command or operation.\n\n";
     }
@@ -1439,7 +1486,7 @@ void check_cmd(const std::string& input) {
 int main(void) {
 
     nf::on_startup();
-
+    
     std::string input;
     
     while (g_run) {
@@ -1456,9 +1503,10 @@ int main(void) {
 
 
 /*
-Light Blue: #5BCEFA (RGB: 91, 206, 250)
-Light Pink: #F5A9B8 (RGB: 245, 169, 184)
-Dark White: #FFFFFF (RGB: 255, 255, 255) ⁠
-Light Pink: #F5A9B8 (RGB: 245, 169, 184)
-Light Blue: #5BCEFA (RGB: 91, 206, 250)
+Light Blue: 5BCEFA (RGB: 91, 206, 250)
+Light Pink: F5A9B8 (RGB: 245, 169, 184)
+Dark White: FFFFFF (RGB: 255, 255, 255) ⁠
+Light Pink: F5A9B8 (RGB: 245, 169, 184)
+Light Blue: 5BCEFA (RGB: 91, 206, 250)
+\x1b[38;2;r;g;bm
 */
