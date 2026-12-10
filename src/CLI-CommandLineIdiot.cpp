@@ -9,6 +9,7 @@
 #include <cmath>
 #include <array>
 #include <algorithm>
+#include <iomanip>
 /*
 #include <termios.h>
 #include <unistd.h>
@@ -103,7 +104,11 @@ fs::path g_path = get_dir();
 std::string g_activefile = "out.txt";
 
 fs::path g_logdir = g_path / "clidiot" / "logs";
-std::string g_errlog = std::to_string(g_startuptime) + ".log";
+std::string g_errlog = "EWLOG--" + std::to_string(g_startuptime) + ".log";
+std::string g_cmdlog = "CLOG" + std::to_string(g_startuptime) + ".log";
+
+bool g_ewlogenable = false;
+bool g_cmdlogenable = false;
 
 bool g_run = true;
 int g_cmdcount = 0;
@@ -186,55 +191,124 @@ namespace necessary_functions {
         std::this_thread::sleep_for(std::chrono::milliseconds(40));
         std::cout << "\033[3J\033c";
 
-        fs::create_directories(g_logdir);
-
-        std::ofstream file (g_logdir / g_errlog, std::ios::app);
-        file << "\033[1m***The time stamps are in milliseconds since some epoch,*** \n***I am not responsible for any confusion following that,*** \n\n\t\033[0m yroeu wlecmo" << "\n\n\n";
-        file.close();
-
     }
 
-    void log(const std::string& severity, const std::string& input, const std::string& command, const std::vector<std::string>& arguments, const std::vector<std::string>& other_info) {
+    namespace log {
+        
+        void logging(const std::string& type, const std::string& option) {
 
-        std::ofstream file (g_logdir / g_errlog, std::ios::app);
+            if (type == "error" || type == "ew" || type == "ewlog" || type == "warning" || type == "err" || type == "e") {
 
-        file << "[" << ABR_GETCURTIME() << "]" << "\t" << severity <<":\tDetails:\n\n";
-        file << "\t USER INPUT:\t" << input << "\n\n\n";
-        file << "\tCommand used:\t" << command << "\n\n";
-        file << "\tArguments:\t";
+                if (option == "true" || option == "enable" || option == "yes" || option == "nont" || option == "y" || option == "t" || option == "1") {
 
-        if (arguments.size() != 0) {
+                    g_ewlogenable = true;
+                    
+                    if (!fs::exists(g_logdir)) {
+                        fs::create_directories(g_logdir);
+                    }
 
-            for (std::size_t x = 0; x < arguments.size(); x++) {
-                file << "\n\t\t" << x << "\t" << arguments[x];
+                    if (!fs::exists(g_logdir / g_errlog)) {
+
+                        std::ofstream file (g_logdir / g_errlog);
+                        file << "***The time stamps are in milliseconds since some epoch,*** \n***I am not responsible for any confusion following that,*** \n\n\t\t yroeu wlecmo" << "\n\n\n";
+                        file.close();
+
+                    }
+
+                }
+
+                else {
+                    g_ewlogenable = false;
+                }
+
             }
 
-            file << "\n\n";
+            if (type == "cmd" || type == "command" || type == "c" || type == "cmdlog") {
 
-        }
+                if (option == "true" || option == "enable" || option == "yes" || option == "nont" || option == "y" || option == "t" || option == "1") {
 
-        else {
-            file << "None provided.\n\n";
-        }
+                    g_cmdlogenable = true;
+                    
+                    if (!fs::exists(g_logdir)) {
+                        fs::create_directories(g_logdir);
+                    }
 
-        file << "\tOther Information:\t";
+                    if (!fs::exists(g_logdir / g_errlog)) {
 
-        if (other_info.size() != 0) {
+                        std::ofstream file (g_logdir / g_errlog);
+                        file << "***The time stamps are in milliseconds since some epoch,*** \n***I am not responsible for any confusion following that,*** \n\n\t\t yroeu wlecmo" << "\n\n\n";
+                        file.close();
 
-            for (std::size_t x = 0; x < other_info.size(); x++) {
-                file << "\n\t\t" << x << "\t" << other_info[x];
+                    }
+
+                }
+
+                else {
+                    g_cmdlogenable = false;
+                }
+
             }
 
-            file << "\n\n";
+        }
+
+        void ewlog(const std::string& severity, const std::string& input, const std::string& command, const std::vector<std::string>& arguments, const std::vector<std::string>& other_info) {
+            
+            if (!g_ewlogenable) {
+                return;
+            }
+
+            std::ofstream file (g_logdir / g_errlog);
+
+            file << "[" << ABR_GETCURTIME() << "]" << "\t" << severity <<":\tDetails:\n\n";
+            file << "\tUSER INPUT:\t" << input << "\n\n\n";
+            file << "\tCommand used:\t" << command << "\n\n";
+            file << "\tArguments:\t";
+
+            if (arguments.size() != 0) {
+
+                for (std::size_t x = 0; x < arguments.size(); x++) {
+                    file << "\n\t\t" << x << "\t" << arguments[x];
+                }
+
+                file << "\n\n";
+
+            }
+
+            else {
+                file << "None provided.\n\n";
+            }
+
+            file << "\tOther Information:\t";
+
+            if (other_info.size() != 0) {
+
+                for (std::size_t x = 0; x < other_info.size(); x++) {
+                    file << "\n\t\t" << x << "\t" << other_info[x];
+                }
+
+                file << "\n\n";
+
+            }
+
+            else {
+                file << "None provided.\n\n";
+            }
+
+            file << "\t[ENTRY END]\n\n";
+            file.close();
 
         }
 
-        else {
-            file << "None provided.\n\n";
-        }
+        void cmdlog() {
 
-        file << "\t[ENTRY END]\n\n";
-        file.close();
+            if (g_cmdlogenable) {
+
+                std::ofstream file (g_logdir / g_cmdlog);
+                file << "\n[" << ABR_GETCURTIME() << "]:\t" << g_currentinput;
+
+            }
+
+        }
 
     }
 
@@ -248,7 +322,7 @@ namespace necessary_functions {
 
 namespace nf = necessary_functions;
 
-namespace maethfunc{ //maethfunc is not implemented yet, I do not include exceptions nor error handling yet, if ever
+namespace maethfunc{ //maethfunc is half finished
 
     std::array<std::string, 10> numbers = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
@@ -272,7 +346,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
                 catch (const std::logic_error& e) {
 
                     std::string error = e.what();
-                    nf::log("ERROR", g_currentinput, g_currentcmd, g_currentargs, {"ERROR:\t" + error});
+                    nf::log::ewlog("ERROR", g_currentinput, g_currentcmd, g_currentargs, {"ERROR:\t" + error});
                     std::vector<double> f = {0.0};
                     return f;
 
@@ -282,16 +356,29 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
             else if (firstchar == "r" || firstchar == "R") {
 
-                tempint1 = inpvector[x].length() - 2;
-                maethreg = std::stoi(inpvector[x].substr(1, tempint1));
-                outptlistwd.push_back(maeth_storreg[maethreg]);
+                tempstr = inpvector[x];
+                tempstr.erase(0, 1);
+
+                try {
+                    tempint1 = stoi(tempstr);
+                    outptlistwd.push_back(maeth_storreg[tempint1]);
+                }
+
+                catch (const std::logic_error& e) {
+
+                    std::string error = e.what();
+                    nf::log::ewlog("ERROR", g_currentinput, g_currentcmd, g_currentargs, {"ERROR:\t" + error});
+                    std::vector<double> f = {0.0};
+                    return f;
+
+                }
 
             }
         }
         return outptlistwd;
     }
 
-    std::vector<double> mode2rad(const std::vector<double>& inpnums) {
+    std::vector<double> mode2rad(const std::vector<double>& inpnums) { //full vector of numbers
         
         std::vector<double> outp;
 
@@ -326,77 +413,104 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         return outp;
     }
 
-    double add(const std::vector<double>& inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
+    double rad2mode(const double& inp) { //only one number at a time
 
-        double outp = 0.0;
+        double outp;
 
-        for (std::size_t x = 0; x < inpnums.size(); x++) {
-            outp += inpnums[x];
+        if (g_trigmode == "rad") {
+            outp = inp;
+        }
+
+        else if (g_trigmode == "grad") {
+            outp = inp * 200 / g_pi;
+        }
+
+        else if (g_trigmode == "deg") {
+            outp = inp * 180 / g_pi;
+        }
+
+        else if (g_trigmode == "wrong") {
+                outp = inp * 800.85 / 2 / g_pi; //80085 \x3A\x33
         }
 
         return outp;
     }
 
-    double multiply(const std::vector<double>& inpnums) {
-        
-        double outp = inpnums[0];
+    namespace alg {
 
-        for (std::size_t x = 1; x < inpnums.size(); x++) {
-            outp *= inpnums[x];
-        }
+        double add(const std::vector<double>& inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
 
-        return outp;
-    }
+            double outp = 0.0;
 
-    double subtract(const std::vector<double>& inpnums) {
-        
-        double outp = inpnums[0];
-
-        for (std::size_t x = 1; x < inpnums.size(); x++) {
-            outp -= inpnums[x];
-        }
-
-        return outp;
-    }
-
-    double divide(const std::vector<double>& inpnums) {
-        
-        double outp = inpnums[0];
-
-        for (std::size_t x = 1; x < inpnums.size(); x++) {
-
-            if (inpnums[x] == 0) {
-                return 0.000000000000001; //For the funsies
+            for (std::size_t x = 0; x < inpnums.size(); x++) {
+                outp += inpnums[x];
             }
-            outp /= inpnums[x];
+
+            return outp;
         }
 
-        return outp;
-    }
+        double multiply(const std::vector<double>& inpnums) {
+            
+            double outp = inpnums[0];
 
-    double lr_exponent(const std::vector<double>& inpnums) {
-        
-        double outp = inpnums[0];
+            for (std::size_t x = 1; x < inpnums.size(); x++) {
+                outp *= inpnums[x];
+            }
 
-        for (std::size_t x = 1; x < inpnums.size(); x++) {
-            outp = pow(outp, inpnums[x]);
+            return outp;
         }
 
-        return outp;
-    }
+        double subtract(const std::vector<double>& inpnums) {
+            
+            double outp = inpnums[0];
 
-    double trad_rl_exponent(const std::vector<double>& inpnums) {
-        
-        double outp = inpnums[0];
-        double intermediate = inpnums[inpnums.size() - 1];
+            for (std::size_t x = 1; x < inpnums.size(); x++) {
+                outp -= inpnums[x];
+            }
 
-        for (std::size_t x = inpnums.size() - 2; x > 0; --x) {
-            intermediate = pow(inpnums[x], intermediate);
+            return outp;
         }
 
-        outp = pow(outp, intermediate);
+        double divide(const std::vector<double>& inpnums) {
+            
+            double outp = inpnums[0];
 
-        return outp;
+            for (std::size_t x = 1; x < inpnums.size(); x++) {
+
+                if (inpnums[x] == 0) {
+                    return 0.000000000000001; //For the funsies
+                }
+                outp /= inpnums[x];
+            }
+
+            return outp;
+        }
+
+        double lr_exponent(const std::vector<double>& inpnums) {
+            
+            double outp = inpnums[0];
+
+            for (std::size_t x = 1; x < inpnums.size(); x++) {
+                outp = pow(outp, inpnums[x]);
+            }
+
+            return outp;
+        }
+
+        double trad_rl_exponent(const std::vector<double>& inpnums) {
+            
+            double outp = inpnums[0];
+            double intermediate = inpnums[inpnums.size() - 1];
+
+            for (std::size_t x = inpnums.size() - 2; x > 0; --x) {
+                intermediate = pow(inpnums[x], intermediate);
+            }
+
+            outp = pow(outp, intermediate);
+
+            return outp;
+        }
+
     }
 
     void trigmode(const std::string& mode) {
@@ -422,22 +536,28 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
     namespace trig{
 
         double o_sin(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
-            
+
             double outp = std::sin(inp[0]);
 
+            std::cout << inp[0] << "\n\n" << outp;
+
             if (inp.size() == 1) {
+                std::cout << "here!";
                 return outp;
             }
 
             if (inp.size() == 2) {
+                std::cout << "no!";
                 outp *= inp[1];
             }
 
             else if (inp.size() == 3) {
+                std::cout << "what!";
                 outp = inp[1] / outp;
             }
 
             else {
+                std::cout << "nofneoqnfpeqwngfioqwrngior    ngioq!";
                 outp *= g_seed;
                 outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
             }
@@ -722,7 +842,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
             return outp;
         }
 
-        double o_arcsec(const std::vector<double>& inp) { //not implemnted nor written yet
+        double o_arcsec(const std::vector<double>& inp) {
 
             double outp;
             
@@ -760,7 +880,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
         
         }
 
-        double o_arccsc(const std::vector<double>& inp) { //not implemnted nor written yet
+        double o_arccsc(const std::vector<double>& inp) {
 
             double outp;
             
@@ -798,7 +918,7 @@ namespace maethfunc{ //maethfunc is not implemented yet, I do not include except
 
         }
 
-        double o_arccot(const std::vector<double>& inp) { //not implemnted nor written yet
+        double o_arccot(const std::vector<double>& inp) {
 
             double outp;
 
@@ -837,62 +957,76 @@ namespace mf = maethfunc;
 void maeth_parse(const std::vector<std::string> maeth_inp) {
 
     if (maeth_inp.size() <= 2) {
-        std::cout << "\n\nThe fuck did you expect?\n";
+        std::cout << "\nThe fuck did you expect?\n\n";
         return;
     }
+    
+    int save_register = -1; //default
 
     std::vector<double> numbers = maethfunc::inp2d(maeth_inp);
     std::string operation = maeth_inp[0];
+
+    bool _try = true;
 
     try {
         int save_register = std::stoi(maeth_inp[1]);
     }
 
     catch (const std::invalid_argument& e) {
-        return;
+
+        nf::log::ewlog("WARNING", g_currentinput, g_currentcmd, g_currentargs, {"INVALID REGISTER NUMBER. [" + maeth_inp[1] + "] is not a valid register.", "ERROR: Invalid Argument: [" + maeth_inp[1] + "]", "REGISTER SET TO DEFAULT [-1], RESULT WILL NOT BE SAVED"});
+        std::cout << "\n[\nWARNING: provided save register [" << maeth_inp[1] << "] is not valid, [save_register] set to default [-1], result will not be saved.\n]\n";
+        _try = false;
+    
     }
 
     catch (const std::out_of_range& e) {
-        return;
+
+        nf::log::ewlog("WARNING", g_currentinput, g_currentcmd, g_currentargs, {"\t INVALID REGISTER NUMBER. [" + maeth_inp[1] + "] is not a valid register.", "ERROR: Out of Range: [" + maeth_inp[1] + "]", "REGISTER SET TO DEFAULT [-1], RESULT WILL NOT BE SAVED"});
+        std::cout << "\n[\nWARNING: provided save register [" << maeth_inp[1] << "] is not valid, [save_register] set to default [-1], result will not be saved.\n]\n";
+        _try = false;
+
     }
 
-    int save_register = std::stoi(maeth_inp[1]);
+    if (_try) {
+        save_register = std::stoi(maeth_inp[1]);
+    }
 
     double result;
 
     if (operation == "+" || operation == "add" || operation == "addition") {
         if (numbers.size() != 1) {
-            result = mf::add(numbers);
+            result = mf::alg::add(numbers);
         }
     }
 
     else if (operation == "*" || operation == "mult" || operation == "multiplication" || operation == "multiply") {
         if (numbers.size() != 1) {
-            result = mf::multiply(numbers);
+            result = mf::alg::multiply(numbers);
         }
     }
 
     else if (operation == "-" || operation == "sub" || operation == "subtraction" || operation == "subtract") {
         if (numbers.size() != 1) {
-            result = mf::subtract(numbers);
+            result = mf::alg::subtract(numbers);
         }
     }
 
     else if (operation == "/" || operation == "div" || operation == "division" || operation == "divide") {
         if (numbers.size() != 1) {
-            result = mf::divide(numbers);
+            result = mf::alg::divide(numbers);
         }
     }
 
     else if (operation == "lr**" || operation == "lr^" || operation == "lre" || operation == "lrexponentiation") {
         if (numbers.size() != 1) {
-            result = mf::lr_exponent(numbers);
+            result = mf::alg::lr_exponent(numbers);
         }
     }
 
     else if (operation == "**" || operation == "^" || operation == "exp" || operation == "exponentiation") {
         if (numbers.size() != 1) {
-            result = mf::trad_rl_exponent(numbers);
+            result = mf::alg::trad_rl_exponent(numbers);
         }
     }
 
@@ -924,28 +1058,28 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
         result = mf::trig::o_pth(numbers);
     }
 
-    else if (operation == "arcsin" || operation == "-sin" || operation == "sin-1" || operation == "arcsine" || operation == "ididnotsine" || operation == "forgivensine") {
-        result = mf::trig::o_arcsin(mf::mode2rad(numbers));
+    else if (operation == "arcsin" || operation == "-sin" || operation == "sin-1" || operation == "arcsine" || operation == "ididnotsine" || operation == "forgivensine" || operation == "asin") {
+        result = mf::rad2mode(mf::trig::o_arcsin(numbers));
     }
 
-    else if (operation == "arccos" || operation == "-cos" || operation == "cos-1" || operation == "arccosine") {
-        result = mf::trig::o_arccos(mf::mode2rad(numbers));
+    else if (operation == "arccos" || operation == "-cos" || operation == "cos-1" || operation == "arccosine" || operation == "acos") {
+        result = mf::rad2mode(mf::trig::o_arccos(numbers));
     }
 
-    else if (operation == "arctan" || operation == "-tan" || operation == "tan-1" || operation == "arctangent") {
-        result = mf::trig::o_arctan(mf::mode2rad(numbers));
+    else if (operation == "arctan" || operation == "-tan" || operation == "tan-1" || operation == "arctangent" || operation == "atan") {
+        result = mf::rad2mode(mf::trig::o_arctan(numbers));
     }
 
-    else if (operation == "arcsec" || operation == "-sec" || operation == "sec-1" || operation == "arcsecant") {
-        result = mf::trig::o_arcsec(mf::mode2rad(numbers));
+    else if (operation == "arcsec" || operation == "-sec" || operation == "sec-1" || operation == "arcsecant" || operation == "asec") {
+        result = mf::rad2mode(mf::trig::o_arcsec(numbers));
     }
 
-    else if (operation == "arccsc" || operation == "-csc" || operation == "csc-1" || operation == "arccosecant") {
-        result = mf::trig::o_arccsc(mf::mode2rad(numbers));
+    else if (operation == "arccsc" || operation == "-csc" || operation == "csc-1" || operation == "arccosecant" || operation == "acsc") {
+        result = mf::rad2mode(mf::trig::o_arccsc(numbers));
     }  
 
-    else if (operation == "arccot") {
-        result = mf::trig::o_arccot(mf::mode2rad(numbers));
+    else if (operation == "arccot" || operation == "-cot" || operation == "cot-1" || operation== "arccotangent" || operation == "acot") {
+        result = mf::rad2mode(mf::trig::o_arccot(numbers));
     }
 
     if (save_register >= 0 && 255 >= save_register) {
@@ -953,7 +1087,7 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
     }
 
     else {
-        nf::log("WARNING", g_currentinput, g_currentcmd, g_currentargs, {"WARNING:\tprovided save register [" + std::to_string(save_register) + "] is outside of bounds, result will not be stored."});
+        nf::log::ewlog("WARNING", g_currentinput, g_currentcmd, g_currentargs, {"WARNING:\tprovided save register [" + std::to_string(save_register) + "] is outside of bounds, result will not be stored."});
         std::cout << "\n[\nWARNING: provided save register [" << save_register << "] is outside of bounds, result will not be saved.\n]\n";
     }
 
@@ -963,20 +1097,11 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
 
 void clear(const std::string& clear_option) {
 
-    if (clear_option != "sbb" && clear_option != "" && clear_option != "nuke") {
-
-        std::cout << "\nReturned to sender.\n\n";
-        return;
-
+    if (clear_option == "mild" || clear_option == "MILD" || clear_option == "reallyfuckingmildandcalm") {
+        std::cout << "\033[2J\033[1;1H";
     }
 
-    std::cout << "\033[2J\033[1;1H";
-
-    if (clear_option == "sbb") {
-        std::cout << "\033[3J";
-    }
-
-    else if (clear_option == "nuke") {
+    else {
         std::cout << "\033[3J\033c";
     }
 
@@ -1214,14 +1339,12 @@ void check_cmd(const std::string& input) {
 
     else if (cmd == "clear") {
 
-        if (arguments.size() > 1) {
+        if (arguments.size() == 1) {
             clear(arguments[0]);
         }
-
         else {
-            clear("");
+            clear(""); //Might add options later
         }
-
     }
 
     else if (cmd == "echo") {
@@ -1260,6 +1383,20 @@ void check_cmd(const std::string& input) {
         std::cout << "\n" << g_cmdcount << "\n\nOk.\n\n";
     }
 
+    else if (cmd == "trigmode" || cmd == "anglemode") {
+
+        mf::trigmode(arguments[0]);
+
+        if (g_trigmode != "wrong") {
+            std::cout << "\n Switched global angle mode to [" << g_trigmode << "]\n\n";
+        }
+
+        else {
+            std::cout << "\n Switched global angle mode to [something]\n\n";
+        }
+
+    }
+
     else if (cmd == "m" || cmd == "meth" || cmd == "math" || cmd == "maeth" || cmd == "mathematics") {
         
         if (arguments.size() == 0) {
@@ -1276,8 +1413,24 @@ void check_cmd(const std::string& input) {
 
     }
 
+    else if (cmd == "log" || cmd == "logging") {
+        
+        if (arguments.size() == 2) {
+            nf::log::logging(arguments[0], arguments[1]);
+        }
+
+        else if (arguments.size() == 1) {
+            nf::log::logging(arguments[0], "");
+        }
+
+        else {
+            std::cout << "\n[" << arguments.size() << "] is not a recognised amount of arguments for this command.\n\n";
+        }
+
+    }
+
     else {
-        std::cout << "\n\"" << cmd << "\"\tis not a recognised command or operation";
+        std::cout << "\n[" << cmd << "]\tis not a recognised command or operation.\n\n";
     }
 
     return;
