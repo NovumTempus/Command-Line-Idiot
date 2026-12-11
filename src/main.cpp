@@ -349,7 +349,7 @@ namespace maethfunc{ //maethfunc is half finished
 
             if (std::find(numbers.cbegin(), numbers.cend(), firstchar) != numbers.cend()) {
                 try {
-                    outptlistwd.push_back(std::stod(inpvector[x]));
+                    outptlistwd.push_back(std::stold(inpvector[x]));
                 }
 
                 catch (const std::logic_error& e) {
