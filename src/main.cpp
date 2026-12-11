@@ -10,6 +10,8 @@
 #include <array>
 #include <algorithm>
 #include <iomanip>
+#include "maethfunc.h"
+
 /*
 #include <termios.h>
 #include <unistd.h>
@@ -331,7 +333,7 @@ namespace necessary_functions {
 
 namespace nf = necessary_functions;
 
-namespace maethfunc{ //maethfunc is half finished
+namespace main_maethfunc{ //maethfunc is half finished
 
     std::array<std::string, 10> numbers = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
@@ -445,83 +447,6 @@ namespace maethfunc{ //maethfunc is half finished
         return outp;
     }
 
-    namespace alg {
-
-        long double add(const std::vector<long double>& inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
-
-            long double outp = 0.0;
-
-            for (std::size_t x = 0; x < inpnums.size(); x++) {
-                outp += inpnums[x];
-            }
-
-            return outp;
-        }
-
-        long double multiply(const std::vector<long double>& inpnums) {
-            
-            long double outp = inpnums[0];
-
-            for (std::size_t x = 1; x < inpnums.size(); x++) {
-                outp *= inpnums[x];
-            }
-
-            return outp;
-        }
-
-        long double subtract(const std::vector<long double>& inpnums) {
-            
-            long double outp = inpnums[0];
-
-            for (std::size_t x = 1; x < inpnums.size(); x++) {
-                outp -= inpnums[x];
-            }
-
-            return outp;
-        }
-
-        long double divide(const std::vector<long double>& inpnums) {
-            
-            long double outp = inpnums[0];
-
-            for (std::size_t x = 1; x < inpnums.size(); x++) {
-
-                if (inpnums[x] == 0) {
-                    return 0.000000000000001; //For the funsies
-                }
-                outp /= inpnums[x];
-            }
-
-            return outp;
-        }
-
-        long double lr_exponent(const std::vector<long double>& inpnums) {
-            
-            long double outp = inpnums[0];
-
-            for (std::size_t x = 1; x < inpnums.size(); x++) {
-                outp = pow(outp, inpnums[x]);
-            }
-
-            return outp;
-        }
-
-        long double trad_rl_exponent(const std::vector<long double>& inpnums) {
-            
-            long double outp = inpnums[0];
-            long double intermediate = inpnums[inpnums.size() - 1];
-
-            for (std::size_t x = inpnums.size() - 2; x > 0; --x) {
-                intermediate = pow(inpnums[x], intermediate);
-            }
-
-            outp = pow(outp, intermediate);
-
-            return outp;
-        }
-
-    }
-
     void trigmode(const std::string& mode) {
 
         if (mode == "grad" || mode == "gradian" || mode == "gon" || mode == "grade") {
@@ -542,419 +467,9 @@ namespace maethfunc{ //maethfunc is half finished
 
     }
 
-    namespace trig{
-
-        long double o_sin(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
-
-            long double outp = std::sin(inp[0]);
-
-            if (inp.size() == 1) {
-                return outp;
-            }
-
-            if (inp.size() == 2) {
-                outp *= inp[1];
-            }
-
-            else if (inp.size() == 3) {
-                outp = inp[1] / outp;
-            }
-
-            else {
-                outp *= g_seed;
-                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
-            }
-
-            return outp;
-        }
-
-        long double o_cos(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
-
-            long double outp = std::cos(inp[0]);
-
-            if (inp.size() == 1) {
-                return outp;
-            }
-
-            if (inp.size() == 2) {
-                outp *= inp[1];
-            }
-
-            else if (inp.size() == 3) {
-                outp = inp[1] / outp;
-            }
-
-            else {
-                outp *= g_seed;
-                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
-            }
-
-            return outp;
-        }
-
-        long double o_tan(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. opposite cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the adjacent
-
-            long double outp = std::tan(inp[0]);
-
-            if (inp.size() == 1) {
-                return outp;
-            }
-
-            if (inp.size() == 2) {
-                outp *= inp[1];
-            }
-
-            else if (inp.size() == 3) {
-                outp = inp[1] / outp;
-            }
-
-            else {
-                outp *= g_seed;
-                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
-            }
-
-            return outp;
-        }
-
-        long double o_cot(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. adjacent cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the opposite
-            
-            long double outp = 1 / std::tan(inp[0]);
-
-            if (inp.size() == 1) {
-                return outp;
-            }
-
-            if (inp.size() == 2) {
-                outp *= inp[1];
-            }
-
-            else if (inp.size() == 3) {
-                outp = inp[1] / outp;
-            }
-
-            else {
-                outp *= g_seed;
-                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
-            }
-
-            return outp;
-        }
-
-        long double o_sec(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
-            
-            long double outp = 1 / std::cos(inp[0]);
-
-            if (inp.size() == 1) {
-                return outp;
-            }
-
-            if (inp.size() == 2) {
-                outp *= inp[1];
-            }
-
-            else if (inp.size() == 3) {
-                outp = inp[1] / outp;
-            }
-
-            else {
-                outp *= g_seed;
-                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
-            }
-
-            return outp;
-        }
-
-        long double o_csc(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
-            
-            long double outp = 1 / std::sin(inp[0]);
-
-            if (inp.size() == 1) {
-                return outp;
-            }
-
-            if (inp.size() == 2) {
-                outp *= inp[1];
-            }
-
-            else if (inp.size() == 3) {
-                outp = inp[1] / outp;
-            }
-
-            else {
-                outp *= g_seed;
-                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
-            }
-
-            return outp;
-        }
-
-        long double o_pth(const std::vector<long double>& inp) { //first two inputs must be catheti, the final one must be the hypotenuse, if 3 inputs are given the 1st one will be disregarded
-
-            long double temp;
-            long double outp;
-
-            if (inp.size() == 1) {
-
-                return 40190843910.9301; //I made this up
-
-            }
-
-            if (inp.size() == 2) {
-                temp = std::pow(inp[0], 2) + pow(inp[1], 2);
-                outp = std::sqrt(temp);
-            }
-
-            else if (inp.size() == 3) {
-                
-                if (inp[2] <= inp [1]) {
-                    return 218.19289; //I made this up
-                }
-
-                else {
-                    temp = std::pow(inp[2], 2) - std::pow(inp[1], 2);
-                    outp = std::sqrt(temp);
-                }
-
-            }
-
-            else {
-
-                temp = 1;
-
-                for (std::size_t x = 0; x < inp.size(); x ++) {
-                    temp += inp[x];
-                    temp /= g_pi;
-                }
-
-                outp = temp * g_seed;
-
-            }
-
-            return outp;
-        }
-        
-        long double o_arcsin(const std::vector<long double>& inp) {
-
-            long double outp;
-
-            if (inp.size() == 1) {
-
-                if (std::abs(inp[0]) <= 1.0) {
-                    outp = std::asin(inp[0]);
-                }
-
-                else if (inp[0] < -1.0) {
-                    outp = g_seed * g_cmdcount * g_startuptime * inp[0];
-                }
-
-                else {
-                    outp = g_seed * g_cmdcount * g_startuptime / inp[0];
-                }
-            }
-
-            else if (inp.size() == 2) {
-
-                if (inp[1] != 0 && std::abs(inp[0]) <= std::abs(inp[1])) {
-                    outp = std::asin(inp[0] / inp[1]);
-                }
-
-                else if (inp[1] == 0) {
-                    outp = g_seed / g_cmdcount;
-                }
-
-                else {
-                    outp = g_seed / g_cmdcount;
-                }
-            }
-
-            else {
-                outp = g_seed / g_cmdcount;
-            }
-
-            return outp;
-        }
-
-        long double o_arccos(const std::vector<long double>& inp) {
-
-            long double outp;
-
-            if (inp.size() == 1) {
-
-                if (-1.0 <= inp[0] && inp[0] <= 1.0) {
-                    outp = std::acos(inp[0]);
-                }
-
-                else if (inp[0] < -1.0) {
-                    outp = g_seed * g_cmdcount * g_startuptime * inp[0];
-                }
-
-                else {
-                    outp = g_seed * g_cmdcount * g_startuptime / inp[0];
-                }
-            }
-
-            else if (inp.size() == 2) {
-
-                if (inp[1] != 0 && std::abs(inp[0]) <= std::abs(inp[1])) {
-                    outp = std::acos(inp[0] / inp[1]);
-                }
-
-                else if (inp[1] == 0) {
-                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-                }
-
-                else {
-                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-                }
-            }
-
-            else {
-                outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-            }
-
-            return outp;
-        }
-
-        long double o_arctan(const std::vector<long double>& inp) {
-
-            long double outp;
-
-            if (inp.size() == 1) {
-                outp = std::atan(inp[0]);
-            }
-
-            else if (inp.size() == 2) {
-
-                if (inp[1] != 0) {
-                    outp = std::atan(inp[0] / inp[1]);
-                }
-
-                else if (inp[1] == 0) {
-                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-                }
-
-                else {
-                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-                }
-            }
-
-            else {
-                outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-            }
-
-            return outp;
-        }
-
-        long double o_arcsec(const std::vector<long double>& inp) {
-
-            long double outp;
-            
-            if (inp.size() == 1) {
-
-                if (std::abs(inp[0]) >= 1.0) {
-                    outp = std::acos(1 / inp[0]);
-                }
-                
-                else {
-                    outp = g_seed * g_cmdcount * g_startuptime / inp[0];
-                }
-            }
-
-            else if (inp.size() == 2) {
-
-                if (inp[1] != 0 && inp[0] != 0 && std::abs(inp[1]) <= std::abs(inp[0]))    {
-                    outp = std::acos(inp[1] / inp[0]);
-                }
-
-                else if (inp[1] == 0) {
-                    outp = g_seed / g_cmdcount;
-                }
-
-                else {
-                    outp = g_seed / g_cmdcount;
-                }
-            }
-
-            else {
-                outp = g_seed / g_cmdcount;
-            }
-
-            return outp;
-        
-        }
-
-        long double o_arccsc(const std::vector<long double>& inp) {
-
-            long double outp;
-            
-            if (inp.size() == 1) {
-
-                if (std::abs(inp[0]) >= 1.0) {
-                    outp = std::asin(1 / inp[0]);
-                }
-
-                else {
-                    outp = g_seed * g_cmdcount * g_startuptime * inp[0];
-                }
-            }
-
-            else if (inp.size() == 2) {
-
-                if (inp[1] != 0 && inp[0] != 0 && std::abs(inp[1]) <= std::abs(inp[0]))    {
-                    outp = std::asin(inp[1] / inp[0]);
-                }
-
-                else if (inp[1] == 0) {
-                    outp = g_seed / g_cmdcount;
-                }
-
-                else {
-                    outp = g_seed / g_cmdcount;
-                }
-            }
-
-            else {
-                outp = g_seed / g_cmdcount;
-            }
-
-            return outp;
-
-        }
-
-        long double o_arccot(const std::vector<long double>& inp) {
-
-            long double outp;
-
-            if (inp.size() == 1) {
-                outp = g_pi / 2 - std::atan(inp[0]);
-            }
-
-            else if (inp.size() == 2) {
-
-                if (inp[1] != 0) {
-                    outp = g_pi / 2 - std::atan(inp[0] / inp[1]);
-                }
-
-                else if (inp[1] == 0) {
-                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-                }
-
-                else {
-                    outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-                }
-            }
-
-            else {
-                outp = g_cmdcount * std::pow(g_pi, 42) / g_seed;
-            }
-
-            return outp;
-
-        }
-    }
-
 }
 
+namespace mmf = main_maethfunc;
 namespace mf = maethfunc;
 
 void maeth_parse(const std::vector<std::string> maeth_inp) {
@@ -966,7 +481,7 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
     
     int save_register = -1; //default
 
-    std::vector<long double> numbers = maethfunc::inp2d(maeth_inp);
+    std::vector<long double> numbers = mmf::inp2d(maeth_inp);
     std::string operation = maeth_inp[0];
 
     bool _try = true;
@@ -1034,27 +549,27 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
     }
 
     else if (operation == "sin" || operation == "sine" || operation == "forgivemeforihavesined" || operation == "forgivemysine") {
-        result = mf::trig::o_sin(mf::mode2rad(numbers));
+        result = mf::trig::o_sin(mmf::mode2rad(numbers));
     }
 
     else if (operation == "cos" || operation == "cosine" || operation == "coswhynot" || operation == "cosyeah") {
-        result = mf::trig::o_cos(mf::mode2rad(numbers));
+        result = mf::trig::o_cos(mmf::mode2rad(numbers));
     }
 
     else if (operation == "tan" || operation == "tangent" || operation == "taned") {
-        result = mf::trig::o_tan(mf::mode2rad(numbers));
+        result = mf::trig::o_tan(mmf::mode2rad(numbers));
     }
 
     else if (operation == "cot" || operation == "cotangent") {
-        result = mf::trig::o_cot(mf::mode2rad(numbers));
+        result = mf::trig::o_cot(mmf::mode2rad(numbers));
     }
 
     else if (operation == "sec" || operation == "secant") {
-        result = mf::trig::o_sec(mf::mode2rad(numbers));
+        result = mf::trig::o_sec(mmf::mode2rad(numbers));
     }
 
     else if (operation == "csc" || operation == "cosecant") {
-        result = mf::trig::o_csc(mf::mode2rad(numbers));
+        result = mf::trig::o_csc(mmf::mode2rad(numbers));
     }
 
     else if (operation == "pth" || operation == "pyth" || operation == "pythagorean" || operation == "a2b2c2" || operation == "babylonian" || operation == "righttheorem") {
@@ -1062,27 +577,27 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
     }
 
     else if (operation == "arcsin" || operation == "-sin" || operation == "sin-1" || operation == "arcsine" || operation == "ididnotsine" || operation == "forgivensine" || operation == "asin") {
-        result = mf::rad2mode(mf::trig::o_arcsin(numbers));
+        result = mmf::rad2mode(mf::trig::o_arcsin(numbers));
     }
 
     else if (operation == "arccos" || operation == "-cos" || operation == "cos-1" || operation == "arccosine" || operation == "acos") {
-        result = mf::rad2mode(mf::trig::o_arccos(numbers));
+        result = mmf::rad2mode(mf::trig::o_arccos(numbers));
     }
 
     else if (operation == "arctan" || operation == "-tan" || operation == "tan-1" || operation == "arctangent" || operation == "atan") {
-        result = mf::rad2mode(mf::trig::o_arctan(numbers));
+        result = mmf::rad2mode(mf::trig::o_arctan(numbers));
     }
 
     else if (operation == "arcsec" || operation == "-sec" || operation == "sec-1" || operation == "arcsecant" || operation == "asec") {
-        result = mf::rad2mode(mf::trig::o_arcsec(numbers));
+        result = mmf::rad2mode(mf::trig::o_arcsec(numbers));
     }
 
     else if (operation == "arccsc" || operation == "-csc" || operation == "csc-1" || operation == "arccosecant" || operation == "acsc") {
-        result = mf::rad2mode(mf::trig::o_arccsc(numbers));
+        result = mmf::rad2mode(mf::trig::o_arccsc(numbers));
     }  
 
     else if (operation == "arccot" || operation == "-cot" || operation == "cot-1" || operation== "arccotangent" || operation == "acot") {
-        result = mf::rad2mode(mf::trig::o_arccot(numbers));
+        result = mmf::rad2mode(mf::trig::o_arccot(numbers));
     }
 
     if (save_register >= 0 && 255 >= save_register) {
@@ -1418,7 +933,7 @@ void check_cmd(const std::string& input) {
 
     else if (cmd == "trigmode" || cmd == "anglemode") {
 
-        mf::trigmode(arguments[0]);
+        mmf::trigmode(arguments[0]);
 
         if (g_trigmode != "wrong") {
             std::cout << "\n Switched global angle mode to [" << g_trigmode << "]\n\n";

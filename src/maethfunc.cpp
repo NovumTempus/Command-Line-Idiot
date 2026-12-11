@@ -12,7 +12,7 @@
 #include <iomanip>
 #include "maethfunc.h"
 
-long double g_pi = 4.0 * std::atan(1.0);
+long double m_pi = 4.0 * std::atan(1.0);
 
 namespace maethfunc{ //maethfunc is half finished
 
@@ -415,13 +415,13 @@ namespace maethfunc{ //maethfunc is half finished
             long double outp;
 
             if (inp.size() == 1) {
-                outp = g_pi / 2 - std::atan(inp[0]);
+                outp = m_pi / 2 - std::atan(inp[0]);
             }
 
             else if (inp.size() == 2) {
 
                 if (inp[1] != 0) {
-                    outp = g_pi / 2 - std::atan(inp[0] / inp[1]);
+                    outp = m_pi / 2 - std::atan(inp[0] / inp[1]);
                 }
 
                 else {
