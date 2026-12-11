@@ -121,8 +121,8 @@ std::string g_currentcmd;
 std::vector<std::string> g_currentargs;
 
 std::string g_trigmode = "rad"; //Default mode for trigonometry
-double g_pi = 4.0 * std::atan(1.0);
-std::array<double, 256> maeth_storreg{};
+long double g_pi = 4.0 * std::atan(1.0);
+std::array<long double, 256> maeth_storreg{};
 
 /*
 std::vector<std::string> g_cmdbuffer{};
@@ -268,10 +268,10 @@ namespace necessary_functions {
 
             std::ofstream file (g_logdir / g_errlog);
 
-            file << "[" << ABR_GETCURTIME() << "]" << "\t" << severity <<":\tDetails:\n\n";
-            file << "\tUSER INPUT:\t" << input << "\n\n\n";
-            file << "\tCommand used:\t" << command << "\n\n";
-            file << "\tArguments:\t";
+            file << "[" << ABR_GETCURTIME() << "]:    " << severity <<":\tDetails:\n\n";
+            file << "\tUSER INPUT:    " << input << "\n\n";
+            file << "\tCommand used:  " << command << "\n\n";
+            file << "\tArguments:     ";
 
             if (arguments.size() != 0) {
 
@@ -335,9 +335,9 @@ namespace maethfunc{ //maethfunc is half finished
 
     std::array<std::string, 10> numbers = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
-    std::vector<double> inp2d( const std::vector<std::string>& inpvector) {
+    std::vector<long double> inp2d( const std::vector<std::string>& inpvector) {
 
-        std::vector<double> outptlistwd;
+        std::vector<long double> outptlistwd;
         std::string tempstr;
         int tempint1;
         int maethreg;
@@ -356,7 +356,7 @@ namespace maethfunc{ //maethfunc is half finished
 
                     std::string error = e.what();
                     nf::log::ewlog("ERROR", g_currentinput, g_currentcmd, g_currentargs, {"ERROR:\t" + error});
-                    std::vector<double> f = {0.0};
+                    std::vector<long double> f = {0.0};
                     return f;
 
                 }
@@ -377,7 +377,7 @@ namespace maethfunc{ //maethfunc is half finished
 
                     std::string error = e.what();
                     nf::log::ewlog("ERROR", g_currentinput, g_currentcmd, g_currentargs, {"ERROR:\t" + error});
-                    std::vector<double> f = {0.0};
+                    std::vector<long double> f = {0.0};
                     return f;
 
                 }
@@ -387,9 +387,9 @@ namespace maethfunc{ //maethfunc is half finished
         return outptlistwd;
     }
 
-    std::vector<double> mode2rad(const std::vector<double>& inpnums) { //full vector of numbers
+    std::vector<long double> mode2rad(const std::vector<long double>& inpnums) { //full vector of numbers
         
-        std::vector<double> outp;
+        std::vector<long double> outp;
 
         if (g_trigmode == "rad") {
             outp = inpnums;
@@ -397,7 +397,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         else if (g_trigmode == "grad") {
 
-            for (double d : inpnums) {
+            for (long double d : inpnums) {
                 outp.push_back(d * g_pi / 200);
             }
 
@@ -405,7 +405,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         else if (g_trigmode == "deg") {
 
-            for (double d : inpnums) {
+            for (long double d : inpnums) {
                 outp.push_back(d * g_pi / 180);
             }
 
@@ -413,7 +413,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         else if (g_trigmode == "wrong") {
 
-            for (double d : inpnums) {
+            for (long double d : inpnums) {
                 outp.push_back(d * 2 * g_pi / 800.85); //80085 \x3A\x33
             }
 
@@ -422,9 +422,9 @@ namespace maethfunc{ //maethfunc is half finished
         return outp;
     }
 
-    double rad2mode(const double& inp) { //only one number at a time
+    long double rad2mode(const long double& inp) { //only one number at a time
 
-        double outp;
+        long double outp;
 
         if (g_trigmode == "rad") {
             outp = inp;
@@ -447,9 +447,9 @@ namespace maethfunc{ //maethfunc is half finished
 
     namespace alg {
 
-        double add(const std::vector<double>& inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
+        long double add(const std::vector<long double>& inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
 
-            double outp = 0.0;
+            long double outp = 0.0;
 
             for (std::size_t x = 0; x < inpnums.size(); x++) {
                 outp += inpnums[x];
@@ -458,9 +458,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double multiply(const std::vector<double>& inpnums) {
+        long double multiply(const std::vector<long double>& inpnums) {
             
-            double outp = inpnums[0];
+            long double outp = inpnums[0];
 
             for (std::size_t x = 1; x < inpnums.size(); x++) {
                 outp *= inpnums[x];
@@ -469,9 +469,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double subtract(const std::vector<double>& inpnums) {
+        long double subtract(const std::vector<long double>& inpnums) {
             
-            double outp = inpnums[0];
+            long double outp = inpnums[0];
 
             for (std::size_t x = 1; x < inpnums.size(); x++) {
                 outp -= inpnums[x];
@@ -480,9 +480,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double divide(const std::vector<double>& inpnums) {
+        long double divide(const std::vector<long double>& inpnums) {
             
-            double outp = inpnums[0];
+            long double outp = inpnums[0];
 
             for (std::size_t x = 1; x < inpnums.size(); x++) {
 
@@ -495,9 +495,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double lr_exponent(const std::vector<double>& inpnums) {
+        long double lr_exponent(const std::vector<long double>& inpnums) {
             
-            double outp = inpnums[0];
+            long double outp = inpnums[0];
 
             for (std::size_t x = 1; x < inpnums.size(); x++) {
                 outp = pow(outp, inpnums[x]);
@@ -506,10 +506,10 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double trad_rl_exponent(const std::vector<double>& inpnums) {
+        long double trad_rl_exponent(const std::vector<long double>& inpnums) {
             
-            double outp = inpnums[0];
-            double intermediate = inpnums[inpnums.size() - 1];
+            long double outp = inpnums[0];
+            long double intermediate = inpnums[inpnums.size() - 1];
 
             for (std::size_t x = inpnums.size() - 2; x > 0; --x) {
                 intermediate = pow(inpnums[x], intermediate);
@@ -544,39 +544,9 @@ namespace maethfunc{ //maethfunc is half finished
 
     namespace trig{
 
-        double o_sin(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
+        long double o_sin(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
 
-            double outp = std::sin(inp[0]);
-
-            std::cout << inp[0] << "\n\n" << outp;
-
-            if (inp.size() == 1) {
-                std::cout << "here!";
-                return outp;
-            }
-
-            if (inp.size() == 2) {
-                std::cout << "no!";
-                outp *= inp[1];
-            }
-
-            else if (inp.size() == 3) {
-                std::cout << "what!";
-                outp = inp[1] / outp;
-            }
-
-            else {
-                std::cout << "nofneoqnfpeqwngfioqwrngior    ngioq!";
-                outp *= g_seed;
-                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
-            }
-
-            return outp;
-        }
-
-        double o_cos(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
-
-            double outp = std::cos(inp[0]);
+            long double outp = std::sin(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -598,9 +568,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double o_tan(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. opposite cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the adjacent
+        long double o_cos(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
 
-            double outp = std::tan(inp[0]);
+            long double outp = std::cos(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -622,9 +592,33 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double o_cot(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. adjacent cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the opposite
+        long double o_tan(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. opposite cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the adjacent
+
+            long double outp = std::tan(inp[0]);
+
+            if (inp.size() == 1) {
+                return outp;
+            }
+
+            if (inp.size() == 2) {
+                outp *= inp[1];
+            }
+
+            else if (inp.size() == 3) {
+                outp = inp[1] / outp;
+            }
+
+            else {
+                outp *= g_seed;
+                outp /= g_cmdcount*(g_whycount + g_ciscount + 2);
+            }
+
+            return outp;
+        }
+
+        long double o_cot(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. adjacent cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the opposite
             
-            double outp = 1 / std::tan(inp[0]);
+            long double outp = 1 / std::tan(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -646,9 +640,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double o_sec(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
+        long double o_sec(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
             
-            double outp = 1 / std::cos(inp[0]);
+            long double outp = 1 / std::cos(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -670,9 +664,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double o_csc(const std::vector<double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
+        long double o_csc(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
             
-            double outp = 1 / std::sin(inp[0]);
+            long double outp = 1 / std::sin(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -694,10 +688,10 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double o_pth(const std::vector<double>& inp) { //first two inputs must be catheti, the final one must be the hypotenuse, if 3 inputs are given the 1st one will be disregarded
+        long double o_pth(const std::vector<long double>& inp) { //first two inputs must be catheti, the final one must be the hypotenuse, if 3 inputs are given the 1st one will be disregarded
 
-            double temp;
-            double outp;
+            long double temp;
+            long double outp;
 
             if (inp.size() == 1) {
 
@@ -739,9 +733,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
         
-        double o_arcsin(const std::vector<double>& inp) {
+        long double o_arcsin(const std::vector<long double>& inp) {
 
-            double outp;
+            long double outp;
 
             if (inp.size() == 1) {
 
@@ -780,9 +774,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double o_arccos(const std::vector<double>& inp) {
+        long double o_arccos(const std::vector<long double>& inp) {
 
-            double outp;
+            long double outp;
 
             if (inp.size() == 1) {
 
@@ -821,9 +815,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double o_arctan(const std::vector<double>& inp) {
+        long double o_arctan(const std::vector<long double>& inp) {
 
-            double outp;
+            long double outp;
 
             if (inp.size() == 1) {
                 outp = std::atan(inp[0]);
@@ -851,9 +845,9 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
         }
 
-        double o_arcsec(const std::vector<double>& inp) {
+        long double o_arcsec(const std::vector<long double>& inp) {
 
-            double outp;
+            long double outp;
             
             if (inp.size() == 1) {
 
@@ -889,9 +883,9 @@ namespace maethfunc{ //maethfunc is half finished
         
         }
 
-        double o_arccsc(const std::vector<double>& inp) {
+        long double o_arccsc(const std::vector<long double>& inp) {
 
-            double outp;
+            long double outp;
             
             if (inp.size() == 1) {
 
@@ -927,9 +921,9 @@ namespace maethfunc{ //maethfunc is half finished
 
         }
 
-        double o_arccot(const std::vector<double>& inp) {
+        long double o_arccot(const std::vector<long double>& inp) {
 
-            double outp;
+            long double outp;
 
             if (inp.size() == 1) {
                 outp = g_pi / 2 - std::atan(inp[0]);
@@ -972,7 +966,7 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
     
     int save_register = -1; //default
 
-    std::vector<double> numbers = maethfunc::inp2d(maeth_inp);
+    std::vector<long double> numbers = maethfunc::inp2d(maeth_inp);
     std::string operation = maeth_inp[0];
 
     bool _try = true;
@@ -1001,7 +995,7 @@ void maeth_parse(const std::vector<std::string> maeth_inp) {
         save_register = std::stoi(maeth_inp[1]);
     }
 
-    double result;
+    long double result;
 
     if (operation == "+" || operation == "add" || operation == "addition") {
         if (numbers.size() != 1) {
@@ -1172,11 +1166,7 @@ void echos() {
 
 void help() {
 
-    std::cout << "\n";
-    std::cout << "why - tells you why\n\n";
-    std::cout << "cls - this does stuff, try it.\n\n";
-    std::cout << "clear - clears the terminal, optionally use 'sbb' or 'nuke' appended to it\n\n";
-    std::cout << "echo - echo string\n\n        Modes: -c, -f\n\n        Correct syntax: echo (-c c/-f) <filename | only for -f> \"message\"\n\n";
+    std::cout << "\nNEEDS TO BE WRITTEN\n\n";
 
 }
 
@@ -1477,7 +1467,7 @@ void check_cmd(const std::string& input) {
     }
 
     else {
-        std::cout << "\n[" << cmd << "]\tis not a recognised command or operation.\n\n";
+        std::cout << "\n[" << cmd << "] is not a recognised command or operation.\n\n";
     }
 
     return;
