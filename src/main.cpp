@@ -11,11 +11,11 @@
 #include <algorithm>
 #include <iomanip>
 #include "maethfunc.h"
-
 /*
 #include <termios.h>
 #include <unistd.h>
 */
+
 #define ABR_GETCURTIME() (std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count())
 
 /*
@@ -988,7 +988,7 @@ void check_cmd(const std::string& input) {
     return;
 }
 
-int main(void) {
+int main(int argc, char* argv[]) {
 
     nf::on_startup();
     

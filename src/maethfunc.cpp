@@ -24,7 +24,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         long double add(const std::vector<long double>& inpnums) { //All of the following assume the correct command syntax is ensured by the writer of the code.
 
-            long double outp = 0.0;
+            long double outp = 0.0L;
 
             for (std::size_t x = 0; x < inpnums.size(); x++) {
                 outp += inpnums[x];
@@ -62,7 +62,7 @@ namespace maethfunc{ //maethfunc is half finished
             for (std::size_t x = 1; x < inpnums.size(); x++) {
 
                 if (inpnums[x] == 0) {
-                    return 0.000000000000001; //For the funsies
+                    return 0.000000000000001L; //For the funsies
                 }
                 outp /= inpnums[x];
             }
@@ -75,7 +75,7 @@ namespace maethfunc{ //maethfunc is half finished
             long double outp = inpnums[0];
 
             for (std::size_t x = 1; x < inpnums.size(); x++) {
-                outp = pow(outp, inpnums[x]);
+                outp = powl(outp, inpnums[x]);
             }
 
             return outp;
@@ -87,10 +87,10 @@ namespace maethfunc{ //maethfunc is half finished
             long double intermediate = inpnums[inpnums.size() - 1];
 
             for (std::size_t x = inpnums.size() - 2; x > 0; --x) {
-                intermediate = pow(inpnums[x], intermediate);
+                intermediate = powl(inpnums[x], intermediate);
             }
 
-            outp = pow(outp, intermediate);
+            outp = powl(outp, intermediate);
 
             return outp;
         }
@@ -101,7 +101,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         long double o_sin(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
 
-            long double outp = std::sin(inp[0]);
+            long double outp = std::sinl(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -123,7 +123,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         long double o_cos(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
 
-            long double outp = std::cos(inp[0]);
+            long double outp = std::cosl(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -145,7 +145,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         long double o_tan(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. opposite cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the adjacent
 
-            long double outp = std::tan(inp[0]);
+            long double outp = std::tanl(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -167,7 +167,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         long double o_cot(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. adjacent cathetus, if 3rd input is given it is disregarded and the 2nd is treated as the opposite
             
-            long double outp = 1 / std::tan(inp[0]);
+            long double outp = 1 / std::tanl(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -189,7 +189,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         long double o_sec(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
             
-            long double outp = 1 / std::cos(inp[0]);
+            long double outp = 1 / std::cosl(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -211,7 +211,7 @@ namespace maethfunc{ //maethfunc is half finished
 
         long double o_csc(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. cathetus, if 3rd input is given it is disregarded and the 2nd is treated as a hypotenuse
             
-            long double outp = 1 / std::sin(inp[0]);
+            long double outp = 1 / std::sinl(inp[0]);
 
             if (inp.size() == 1) {
                 return outp;
@@ -238,24 +238,24 @@ namespace maethfunc{ //maethfunc is half finished
 
             if (inp.size() == 1) {
 
-                return 40190843910.9301; //I made this up
+                return 40190843910.9301L; //I made this up
 
             }
 
             if (inp.size() == 2) {
-                temp = std::pow(inp[0], 2) + pow(inp[1], 2);
-                outp = std::sqrt(temp);
+                temp = std::powl(inp[0], 2) + pow(inp[1], 2);
+                outp = std::sqrtl(temp);
             }
 
             else if (inp.size() == 3) {
                 
                 if (inp[2] <= inp [1]) {
-                    return 218.19289; //I made this up
+                    return 218.19289L; //I made this up
                 }
 
                 else {
-                    temp = std::pow(inp[2], 2) - std::pow(inp[1], 2);
-                    outp = std::sqrt(temp);
+                    temp = std::powl(inp[2], 2) - std::pow(inp[1], 2);
+                    outp = std::sqrtl(temp);
                 }
 
             }
@@ -273,7 +273,7 @@ namespace maethfunc{ //maethfunc is half finished
             if (inp.size() == 1) {
 
                 if (std::abs(inp[0]) <= 1.0) {
-                    outp = std::asin(inp[0]);
+                    outp = std::asinl(inp[0]);
                 }
 
                 else {
@@ -283,7 +283,7 @@ namespace maethfunc{ //maethfunc is half finished
             else if (inp.size() == 2) {
 
                 if (inp[1] != 0 && std::abs(inp[0]) <= std::abs(inp[1])) {
-                    outp = std::asin(inp[0] / inp[1]);
+                    outp = std::asinl(inp[0] / inp[1]);
                 }
 
                 else {
@@ -434,6 +434,36 @@ namespace maethfunc{ //maethfunc is half finished
             return outp;
 
         }
+ 
+    }
+
+    namespace log{
+
+        long double o_logn(const std::vector<long double>& inp) {
+
+            long double outp = std::logl(inp[0]);
+            return outp;
+
+        }
+
+        long double o_logb(const std::vector<long double>& inp) {
+
+            long double outp = std::log2l(inp[0]);
+            return outp;
+
+        }
+
+        long double o_logd(const std::vector<long double>& inp) {
+
+            long double outp = std::log10l(inp[0]);
+            return outp;
+
+        }
+
     }
 
 }
+
+/*
+logb(x) = log(x) / log(b)
+*/
