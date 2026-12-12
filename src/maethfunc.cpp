@@ -331,13 +331,13 @@ namespace maethfunc{ //maethfunc is half finished
             long double outp;
 
             if (inp.size() == 1) {
-                outp = std::atan(inp[0]);
+                outp = std::atanl(inp[0]);
             }
 
             else if (inp.size() == 2) {
 
                 if (inp[1] != 0) {
-                    outp = std::atan(inp[0] / inp[1]);
+                    outp = std::atanl(inp[0] / inp[1]);
                 }
 
                 else {
@@ -357,7 +357,7 @@ namespace maethfunc{ //maethfunc is half finished
             if (inp.size() == 1) {
 
                 if (std::abs(inp[0]) >= 1.0) {
-                    outp = std::acos(1 / inp[0]);
+                    outp = std::acosl(1 / inp[0]);
                 }
                 
                 else {
@@ -367,7 +367,7 @@ namespace maethfunc{ //maethfunc is half finished
             else if (inp.size() == 2) {
 
                 if (inp[1] != 0 && inp[0] != 0 && std::abs(inp[1]) <= std::abs(inp[0]))    {
-                    outp = std::acos(inp[1] / inp[0]);
+                    outp = std::acosl(inp[1] / inp[0]);
                 }
 
                 else {
@@ -388,7 +388,7 @@ namespace maethfunc{ //maethfunc is half finished
             if (inp.size() == 1) {
 
                 if (std::abs(inp[0]) >= 1.0) {
-                    outp = std::asin(1 / inp[0]);
+                    outp = std::asinl(1 / inp[0]);
                 }
 
                 else {
@@ -398,7 +398,7 @@ namespace maethfunc{ //maethfunc is half finished
             else if (inp.size() == 2) {
 
                 if (inp[1] != 0 && inp[0] != 0 && std::abs(inp[1]) <= std::abs(inp[0]))    {
-                    outp = std::asin(inp[1] / inp[0]);
+                    outp = std::asinl(inp[1] / inp[0]);
                 }
 
                 else {
@@ -415,13 +415,13 @@ namespace maethfunc{ //maethfunc is half finished
             long double outp;
 
             if (inp.size() == 1) {
-                outp = m_pi / 2 - std::atan(inp[0]);
+                outp = m_pi / 2 - std::atanl(inp[0]);
             }
 
             else if (inp.size() == 2) {
 
                 if (inp[1] != 0) {
-                    outp = m_pi / 2 - std::atan(inp[0] / inp[1]);
+                    outp = m_pi / 2 - std::atanl(inp[0] / inp[1]);
                 }
 
                 else {

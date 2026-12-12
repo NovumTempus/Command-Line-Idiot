@@ -1499,4 +1499,5 @@ Dark White: FFFFFF (RGB: 255, 255, 255) ⁠
 Light Pink: F5A9B8 (RGB: 245, 169, 184)
 Light Blue: 5BCEFA (RGB: 91, 206, 250)
 \x1b[38;2;r;g;bm
+:3
 */
