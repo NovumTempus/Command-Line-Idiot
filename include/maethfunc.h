@@ -3,7 +3,7 @@
 
 #include <vector>
 
-namespace maethfunc{ //maethfunc is half finished
+namespace maethfunc{
 
     //inp2d, trigmode, mode2rad and rad2mode remain in main.cpp
 
@@ -23,7 +23,7 @@ namespace maethfunc{ //maethfunc is half finished
 
     }
 
-    namespace trig{
+    namespace trig {
 
         long double o_sin(const std::vector<long double>& inp);
 
@@ -50,6 +50,36 @@ namespace maethfunc{ //maethfunc is half finished
         long double o_arccsc(const std::vector<long double>& inp);
 
         long double o_arccot(const std::vector<long double>& inp);
+
+    }
+
+    namespace log {
+
+        long double o_logn(const std::vector<long double>& inp);
+
+        long double o_logb(const std::vector<long double>& inp);
+
+        long double o_logd(const std::vector<long double>& inp);
+
+        long double o_logx(const std::vector<long double>& inp);
+
+    }
+
+    namespace hyperb {
+
+        long double o_sinh(const std::vector<long double>& inp);
+
+        long double o_cosh(const std::vector<long double>& inp);
+
+        long double o_tanh(const std::vector<long double>& inp);
+
+        long double o_tanh(const std::vector<long double>& inp);
+
+        long double o_sech(const std::vector<long double>& inp);
+
+        long double o_csc(const std::vector<long double>& inp);
+
+        long double o_arcsinh(const std::vector<long double>& inp);
     }
 
 }

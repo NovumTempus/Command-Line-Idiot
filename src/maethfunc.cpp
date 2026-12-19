@@ -16,8 +16,6 @@ long double m_pi = 4.0 * std::atan(1.0);
 
 namespace maethfunc{ //maethfunc is half finished
 
-    std::array<std::string, 10> numbers = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
-
     //inp2d, trigmode, mode2rad and rad2mode remain in main.cpp
 
     namespace alg {
@@ -97,7 +95,7 @@ namespace maethfunc{ //maethfunc is half finished
 
     }
 
-    namespace trig{
+    namespace trig {
 
         long double o_sin(const std::vector<long double>& inp) { //accepts up to three inputs, 1. angle 2. hypotenuse, if 3rd input is given it is disregarded and the 2nd is treated as a cathetus 
 
@@ -437,7 +435,7 @@ namespace maethfunc{ //maethfunc is half finished
  
     }
 
-    namespace log{
+    namespace log {
 
         long double o_logn(const std::vector<long double>& inp) {
 
@@ -460,6 +458,89 @@ namespace maethfunc{ //maethfunc is half finished
 
         }
 
+        long double o_logx(const std::vector<long double>& inp) {
+
+            long double outp = std::logl(inp[1]) / std::logl(inp[0]);
+            return outp;
+
+        }
+
+    }
+
+    namespace hyperb {
+
+        long double o_sinh(const std::vector<long double>& inp) {
+
+            long double outp = std::sinhl(inp[0]);
+            return outp;
+
+        }
+
+        long double o_cosh(const std::vector<long double>& inp) {
+
+            long double outp = std::coshl(inp[0]);
+            return outp;
+
+        }
+
+        long double o_tanh(const std::vector<long double>& inp) {
+
+            long double outp = std::tanhl(inp[0]);
+            return outp;
+
+        }
+
+        long double o_tanh(const std::vector<long double>& inp) {
+
+            long double outp;
+
+            if (inp[0] != 0) {
+                outp = std::coshl(inp[0]) / std::sinhl(inp[0]);
+            }
+
+            else {
+                outp = 0.0L;
+            }
+
+            return outp;
+
+        }
+
+        long double o_sech(const std::vector<long double>& inp) {
+
+            long double outp;
+
+            if (inp[0] != 0) {
+                outp = 1 / std::coshl(inp[0]);
+            }
+
+            else {
+                outp = 0.0L;
+            }
+
+            return outp;
+
+        }
+
+        long double o_csc(const std::vector<long double>& inp) {
+
+            long double outp;
+
+            if (inp[0] != 0) {
+                outp = 1 / std::sinhl(inp[0]);
+            }
+
+            else {
+                outp = 0.0L;
+            }
+
+            return outp;
+
+        }
+
+        long double o_arcsinh(const std::vector<long double>& inp) {
+            //implement rest of inverse hyperbolic functions
+        }
     }
 
 }

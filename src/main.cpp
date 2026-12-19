@@ -10,11 +10,13 @@
 #include <array>
 #include <algorithm>
 #include <iomanip>
-#include "maethfunc.h"
 /*
 #include <termios.h>
 #include <unistd.h>
 */
+
+#include "maethfunc.h"
+#include "maetheval.h"
 
 #define ABR_GETCURTIME() (std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count())
 
@@ -333,7 +335,7 @@ namespace necessary_functions {
 
 namespace nf = necessary_functions;
 
-namespace main_maethfunc{ //maethfunc is half finished
+namespace main_maethfunc { //maethfunc is half finished
 
     std::array<std::string, 10> numbers = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
