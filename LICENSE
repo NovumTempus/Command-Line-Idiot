@@ -6,16 +6,20 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-"Commons Clause" License Condition v1.0 (modified)
+"Commons Clause" Licence Condition v1.0 (modified)
 
-The Software is provided to you by the Licensor under the License, as defined below, subject to the following condition.
+The Software is provided to you by the Licensor under the Licence, as defined below, subject to the following condition.
 
-Without limiting other conditions in the License, the grant of rights under the License will not include, and the License does not grant to you, the right to Sell the Software without an explicit written agreement with the Licensor.
+Without limiting other conditions in the Licence, the grant of rights under the Licence will not include, and the Licence does not grant to you, the right to Sell the Software, or to use source files of the Software for the purpose of training Artificial Intelligence models, without an explicit written agreement with the Licensor.
 
-For purposes of the foregoing, "Sell" means practicing any or all of the rights granted to you under the License to provide to third parties, for a fee or other consideration (including without limitation fees for hosting or consulting/ support services related to the Software), a product or service whose value derives, entirely or partly, from the functionality of the Software. Any license notice or attribution required by the License must also include this Commons Clause License Condition notice.
+For purposes of the foregoing, "Sell" means practicing any or all of the rights granted to you under the Licence to provide to third parties, for a fee or other consideration (including without limitation fees for hosting or consulting support services related to the Software), a product or service whose value derives, entirely or partly, from the functionality of the Software. Any Licence notice or attribution required by the Licence must also include this Commons Clause Licence Condition notice.
+
+Additionally, "source files of the Software" refer to the following: All source code; all documentation; all of the libraries written by the author; the software; and all files related to the Software and authored by the author. Furthermore "training Artificial intelligence models" includes, but is not limited to: Fine-tuning existing weights of existing models; using the source files as retrieval-augmented generation (RAG) material; training non-generative models; and training models in any other manner or for any other purpose than already defined*.
 
 Software: ALL files comprising the "Command Line Idiot" software and its associated documentation.
-License: Modified MIT License with Commons Clause (modified)
+Licence: Modified MIT Licence with Commons Clause (modified)
 Licensor: NovumTempus
 
 Note: This is not an open-source project, it is merely source-available.
+
+*Any other use of the Software's source files, in whole or in part, for the training, fine-tuning, development, optimisation, evaluation, or otherwise influencing the behaviour or capabilities of artificial intelligence or machine learning models, regardless of architecture, methodology, or intended application.
